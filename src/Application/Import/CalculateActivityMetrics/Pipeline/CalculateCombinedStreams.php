@@ -14,14 +14,14 @@ use App\Infrastructure\Mutex\Mutex;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
-#[AsTaggedItem(priority: 40)]
-#[WithMutex(lockName: LockName::IMPORT_DATA)]
+#[AsTaggedItem(after: CalculateBestStreamAverages::class)]
 final readonly class CalculateCombinedStreams implements CalculateActivityMetricsStep
 {
     public function __construct(
         private CombinedActivityStreamRepository $combinedActivityStreamRepository,
         private ActivityStreamCombiner $activityStreamCombiner,
         private SettingsRepository $settingsRepository,
+        #[WithMutex(lockName: LockName::IMPORT_DATA)]
         private Mutex $mutex,
     ) {
     }

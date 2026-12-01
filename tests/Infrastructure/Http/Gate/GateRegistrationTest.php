@@ -12,31 +12,21 @@ use App\Tests\ContainerTestCase;
 
 class GateRegistrationTest extends ContainerTestCase
 {
-    public function testGatesAreRegisteredAndOrderedByPriority(): void
+    public function testGatesAreRegisteredInOrder(): void
     {
+        /** @var iterable<Gate> $gates */
+        $gates = new \ReflectionProperty(GateRequestListener::class, 'gates')->getValue($this->getContainer()->get(GateRequestListener::class));
+
         $gateClasses = [];
-        foreach ($this->registeredGates() as $gate) {
+        foreach ($gates as $gate) {
             $gateClasses[] = $gate::class;
         }
 
         $this->assertSame([
-            AdminAllowedIpGate::class,          // priority 100
-            ValidStravaRefreshTokenGate::class, // priority 90
-            ValidAppSettingsGate::class,        // priority 80
-            AppHasActivitiesGate::class,        // priority 70
+            AdminAllowedIpGate::class,
+            ValidStravaRefreshTokenGate::class,
+            ValidAppSettingsGate::class,
+            AppHasActivitiesGate::class,
         ], $gateClasses);
-    }
-
-    /**
-     * @return iterable<Gate>
-     */
-    private function registeredGates(): iterable
-    {
-        $listener = $this->getContainer()->get(GateRequestListener::class);
-
-        /** @var iterable<Gate> $gates */
-        $gates = new \ReflectionProperty(GateRequestListener::class, 'gates')->getValue($listener);
-
-        return $gates;
     }
 }
