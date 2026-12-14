@@ -16,7 +16,7 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
-
+ 
         token:
             pattern: ^/(api/v1|mcp)(/|$)
             stateless: true
@@ -42,7 +42,7 @@ security:
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 2592000 # 30 days
-                path: /
+                path: '%env(app_base_path:APP_URL)%'
             logout:
                 path: admin_logout
                 target: admin_login
