@@ -14,6 +14,8 @@ enum RootCacheTag: string implements CacheTag
     case ACTIVITIES = 'activities';
     case ACTIVITY_IMAGES = 'activity.images';
     case ACTIVITY_ROUTE = 'activity.route';
+    case ACTIVITY_COLLECTIONS = 'activity.collections';
+    case MEDIA_ITEMS = 'media.items';
     case SEGMENTS = 'segments';
     case CHALLENGES = 'challenges';
     case GEAR = 'gear';
@@ -24,11 +26,12 @@ enum RootCacheTag: string implements CacheTag
     case SETTINGS_MAPS = 'settings.maps';
     case SETTINGS_IMPORT = 'settings.import';
     case SETTINGS_METRICS = 'settings.metrics';
-    case SETTINGS_ZWIFT = 'settings.zwift';
-    case SETTINGS_INTEGRATIONS = 'settings.integrations';
+    case SETTINGS_AI = 'settings.ai';
+    case SETTINGS_NOTIFICATIONS = 'settings.notifications';
     case SETTINGS_DAEMON = 'settings.daemon';
     case SETTINGS_SECURITY = 'settings.security';
     case SETTINGS_ATHLETE_WEIGHT = 'settings.athleteWeight';
+    case SETTINGS_ATHLETE_FTP = 'settings.athleteFtp';
 
     public function toTagString(): string
     {
@@ -61,11 +64,12 @@ enum RootCacheTag: string implements CacheTag
             SettingsGroup::MAPS => self::SETTINGS_MAPS,
             SettingsGroup::IMPORT => self::SETTINGS_IMPORT,
             SettingsGroup::METRICS => self::SETTINGS_METRICS,
-            SettingsGroup::ZWIFT => self::SETTINGS_ZWIFT,
-            SettingsGroup::INTEGRATIONS => self::SETTINGS_INTEGRATIONS,
+            SettingsGroup::AI => self::SETTINGS_AI,
+            SettingsGroup::NOTIFICATIONS => self::SETTINGS_NOTIFICATIONS,
             SettingsGroup::DAEMON => self::SETTINGS_DAEMON,
             SettingsGroup::SECURITY => self::SETTINGS_SECURITY,
             SettingsGroup::ATHLETE_WEIGHT => self::SETTINGS_ATHLETE_WEIGHT,
+            SettingsGroup::ATHLETE_FTP => self::SETTINGS_ATHLETE_FTP,
         };
     }
 }

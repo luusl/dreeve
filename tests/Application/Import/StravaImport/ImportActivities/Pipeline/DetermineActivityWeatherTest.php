@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Import\StravaImport\ImportActivities\Pipeline;
 
 use App\Application\Import\StravaImport\ImportActivities\Pipeline\ActivityImportContext;
@@ -23,7 +25,7 @@ class DetermineActivityWeatherTest extends ContainerTestCase
     public function testProcessWithoutActivityStartingCoordinate(): void
     {
         $context = ActivityImportContext::create(
-            activityId: ActivityId::fromUnprefixed(1),
+            activityId: ActivityId::fromUnprefixed('1'),
             rawStravaData: [],
             isNewActivity: true,
         )
@@ -43,7 +45,7 @@ class DetermineActivityWeatherTest extends ContainerTestCase
     public function testProcessWhenApiCallHasFailed(): void
     {
         $context = ActivityImportContext::create(
-            activityId: ActivityId::fromUnprefixed(1),
+            activityId: ActivityId::fromUnprefixed('1'),
             rawStravaData: [],
             isNewActivity: true,
         )

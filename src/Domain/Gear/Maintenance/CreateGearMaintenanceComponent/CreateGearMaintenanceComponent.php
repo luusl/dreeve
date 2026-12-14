@@ -5,28 +5,30 @@ declare(strict_types=1);
 namespace App\Domain\Gear\Maintenance\CreateGearMaintenanceComponent;
 
 use App\Domain\Gear\Maintenance\Installation\GearComponentInstallations;
-use App\Domain\Gear\Maintenance\ParsesGearMaintenanceComponentPayload;
+use App\Domain\Gear\Maintenance\ProvideGearMaintenanceComponentPayload;
 use App\Domain\Gear\Maintenance\Task\MaintenanceTasks;
-use App\Domain\Gear\ProvidePurchasePriceFromPayload;
-use App\Domain\Image\NewImage;
-use App\Domain\Image\ProvideLocalImageFromDropZonePayload;
+use App\Domain\Gear\ProvideGearPayload;
+use App\Domain\Media\DropZone\ProvideMediaItemsFromDropZonePayload;
+use App\Domain\Media\NewMediaItem;
+use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
+use App\Infrastructure\Serialization\Input;
 use App\Infrastructure\ValueObject\String\Name;
 use Money\Money;
 
 final readonly class CreateGearMaintenanceComponent extends DomainCommand implements DeserializableCommand
 {
     use ProvidesCommandName;
-    use ParsesGearMaintenanceComponentPayload;
-    use ProvidePurchasePriceFromPayload;
-    use ProvideLocalImageFromDropZonePayload;
+    use ProvideGearMaintenanceComponentPayload;
+    use ProvideGearPayload;
+    use ProvideMediaItemsFromDropZonePayload;
 
     private function __construct(
         private Name $label,
         private GearComponentInstallations $installations,
-        private ?NewImage $newImage,
+        private ?NewMediaItem $newMediaItem,
         private ?Money $purchasePrice,
         private MaintenanceTasks $maintenanceTasks,
         private bool $isRetired,
@@ -34,18 +36,24 @@ final readonly class CreateGearMaintenanceComponent extends DomainCommand implem
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        [$newImages] = self::parseImages($payload, 'localImagePath');
+        [$newMediaItems] = self::parseMediaItems(
+            input: $input,
+            payloadKey: 'mediaItem',
+        );
 
         return new self(
-            label: self::parseLabel($payload),
-            installations: self::parseInstallations($payload),
-            newImage: $newImages[0] ?? null,
-            purchasePrice: self::parsePurchasePrice($payload),
-            maintenanceTasks: self::parseMaintenanceTasks($payload, generateMissingIds: true),
-            isRetired: filter_var($payload['isRetired'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            notes: self::parseNotes($payload),
+            label: Name::fromString($input->string('label') ?? throw CouldNotDeserializeCommand::invalidPayload('A non-empty "label" is required.')),
+            installations: self::parseInstallations($input),
+            newMediaItem: $newMediaItems[0] ?? null,
+            purchasePrice: self::parsePurchasePrice($input),
+            maintenanceTasks: self::parseMaintenanceTasks(
+                input: $input,
+                generateMissingIds: true,
+            ),
+            isRetired: $input->bool('isRetired') ?? false,
+            notes: self::parseNotes($input),
         );
     }
 
@@ -59,9 +67,9 @@ final readonly class CreateGearMaintenanceComponent extends DomainCommand implem
         return $this->installations;
     }
 
-    public function getNewImage(): ?NewImage
+    public function getNewMediaItem(): ?NewMediaItem
     {
-        return $this->newImage;
+        return $this->newMediaItem;
     }
 
     public function getPurchasePrice(): ?Money

@@ -4,6 +4,7 @@ namespace App\Domain\Activity\Stream;
 
 use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\ActivityIds;
+use App\Infrastructure\Exception\CorruptedData;
 use App\Infrastructure\Exception\EntityNotFound;
 use App\Infrastructure\Repository\DbalRepository;
 use App\Infrastructure\Serialization\Json;
@@ -45,20 +46,6 @@ final readonly class DbalActivityStreamRepository extends DbalRepository impleme
             ->setParameter('streamType', $streamType->value);
 
         return $queryBuilder->executeQuery()->fetchOne() > 0;
-    }
-
-    public function findByStreamType(StreamType $streamType): ActivityStreams
-    {
-        $queryBuilder = $this->connection->createQueryBuilder();
-        $queryBuilder->select('*')
-            ->from('ActivityStream')
-            ->andWhere('streamType = :streamType')
-            ->setParameter('streamType', $streamType->value);
-
-        return ActivityStreams::fromArray(array_map(
-            $this->hydrate(...),
-            $queryBuilder->executeQuery()->fetchAllAssociative()
-        ));
     }
 
     public function findActivityIdsByStreamType(StreamType $streamType): ActivityIds
@@ -111,10 +98,16 @@ final readonly class DbalActivityStreamRepository extends DbalRepository impleme
      */
     private function hydrate(array $result): ActivityStream
     {
+        try {
+            $streamData = Json::uncompressAndDecode($result['data']);
+        } catch (\JsonException $e) {
+            throw CorruptedData::invalidJson($e);
+        }
+
         return ActivityStream::fromState(
             activityId: ActivityId::fromString($result['activityId']),
             streamType: StreamType::from($result['streamType']),
-            streamData: Json::uncompressAndDecode($result['data']),
+            streamData: $streamData,
             createdOn: SerializableDateTime::fromString($result['createdOn']),
         );
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Http;
 
 use App\Domain\Settings\SettingsName;
@@ -75,5 +77,7 @@ class AppLocaleRequestListenerTest extends ContainerTestCase
     protected function tearDown(): void
     {
         Carbon::setLocale($this->originalLocale);
+
+        parent::tearDown();
     }
 }

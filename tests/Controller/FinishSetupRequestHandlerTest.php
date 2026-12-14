@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Controller;
 
 use App\Controller\FinishSetupRequestHandler;
@@ -8,20 +10,20 @@ use App\Domain\Activity\ActivityRepository;
 use App\Domain\Activity\ActivityWithRawData;
 use App\Tests\ContainerTestCase;
 use App\Tests\Domain\Activity\ActivityBuilder;
-use Spatie\Snapshots\MatchesSnapshots;
+use App\Tests\MatchesVersionlessSnapshots;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
 class FinishSetupRequestHandlerTest extends ContainerTestCase
 {
-    use MatchesSnapshots;
+    use MatchesVersionlessSnapshots;
 
     private FinishSetupRequestHandler $finishSetupRequestHandler;
 
     public function testHandleWhenNotReady(): void
     {
-        $this->assertMatchesHtmlSnapshot($this->finishSetupRequestHandler->handle()->getContent());
+        $this->assertMatchesHtmlSnapshot((string) $this->finishSetupRequestHandler->handle()->getContent());
     }
 
     public function testHandleRedirectsWhenTheAppIsReady(): void
@@ -41,6 +43,8 @@ class FinishSetupRequestHandlerTest extends ContainerTestCase
     #[\Override]
     protected function setUp(): void
     {
+        parent::setUp();
+
         $this->finishSetupRequestHandler = new FinishSetupRequestHandler(
             $this->getContainer()->get(ActivityIdRepository::class),
             $this->getContainer()->get(Environment::class),

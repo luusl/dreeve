@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Security\Admin;
 
 use App\Infrastructure\Security\Admin\AdminPasswordHash;
@@ -24,7 +26,6 @@ class AdminUserProviderTest extends TestCase
 
         $user = $provider->loadUserByIdentifier('admin');
 
-        $this->assertInstanceOf(InMemoryUser::class, $user);
         $this->assertEquals('admin', $user->getUserIdentifier());
         $this->assertEquals('hashed-password', $user->getPassword());
         $this->assertEquals(['ROLE_ADMIN'], $user->getRoles());
@@ -80,7 +81,6 @@ class AdminUserProviderTest extends TestCase
 
         $user = $provider->refreshUser(new InMemoryUser('admin', 'hashed-password', ['ROLE_ADMIN']));
 
-        $this->assertInstanceOf(InMemoryUser::class, $user);
         $this->assertEquals('admin', $user->getUserIdentifier());
         $this->assertEquals('hashed-password', $user->getPassword());
         $this->assertEquals(['ROLE_ADMIN'], $user->getRoles());

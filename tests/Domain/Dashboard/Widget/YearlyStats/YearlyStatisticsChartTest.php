@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Dashboard\Widget\YearlyStats;
 
 use App\Domain\Activity\ActivityType;
@@ -26,7 +28,7 @@ class YearlyStatisticsChartTest extends TestCase
         $cumulativeElevation = 0;
 
         for ($month = 1; $month <= 6; ++$month) {
-            $daysInMonth = (int) date('t', mktime(0, 0, 0, $month, 1, 2025));
+            $daysInMonth = (int) date('t', (int) mktime(0, 0, 0, $month, 1, 2025));
             for ($day = 1; $day <= $daysInMonth; ++$day) {
                 $cumulativeDistance += 10000;
                 $cumulativeMovingTime += 3600;
@@ -62,16 +64,11 @@ class YearlyStatisticsChartTest extends TestCase
                 enableLastXYearsByDefault: 10,
             );
 
-            $result = $chart->build();
-            $data = $result['series'][0]['data'];
+            $data = $chart->build()['series'][0]['data'];
+            $sortedData = $data;
+            sort($sortedData);
 
-            for ($i = 1; $i < count($data); ++$i) {
-                if ($data[$i] < $data[$i - 1]) {
-                    $this->fail('Detected downwards trent in yearly stats chart');
-                }
-            }
+            $this->assertSame($sortedData, $data);
         }
-
-        $this->addToAssertionCount(1);
     }
 }

@@ -1,13 +1,13 @@
 # Build the fit-tool Go binary (decodes Garmin .FIT files to JSON).
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS fit-tool
-ARG TARGETARCH
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS fit-tool
 WORKDIR /build
 COPY docker/fit-tool/go.mod docker/fit-tool/go.sum ./
 RUN go mod download
 COPY docker/fit-tool/ ./
+ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -ldflags="-s -w" -o /out/fit-tool .
 
-FROM dunglas/frankenphp:1-php8.5-alpine
+FROM dunglas/frankenphp:1-php8.6-alpine
 
 WORKDIR /var/www
 
@@ -18,9 +18,8 @@ ENV APP_DEBUG=0
 # hadolint ignore=DL3018
 RUN apk add --no-cache \
   bash \
-  curl \
-  file \
-  tzdata
+  tzdata \
+  zstd
 
 RUN set -eux; \
 	install-php-extensions \
@@ -28,6 +27,7 @@ RUN set -eux; \
         ctype \
         curl \
         dom \
+        exif \
         fileinfo \
         gd \
         intl \
@@ -45,38 +45,47 @@ RUN set -eux; \
         pcntl \
         zstd;
 
-COPY docker/app/config/php.ini ${PHP_INI_DIR}/php.ini
-COPY docker/app/config/Caddyfile /etc/frankenphp/Caddyfile
-COPY docker/app/config/snippets/ /etc/frankenphp/snippets/
-COPY docker/app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
-# https://getcomposer.org/doc/03-cli.md#composer-allow-superuser
-ENV COMPOSER_ALLOW_SUPERUSER=1
-
-# Add application
-COPY . /var/www/
-RUN touch /var/www/.env
-RUN rm -Rf docker
-RUN mkdir -p /var/www/var/cache/dev
-RUN mkdir -p /var/www/var/log
-
 # Install Shoutrrr.
 ARG TARGETARCH
 ENV TARGETARCH=${TARGETARCH}
-ARG SHOUTRRR_VERSION="0.22.1"
+ARG SHOUTRRR_VERSION="0.26.0"
 
 RUN if [ "${TARGETARCH}" = "arm64" ]; then \
       curl -fL -o shoutrrr.tar.gz "https://github.com/nicholas-fedor/shoutrrr/releases/download/v$SHOUTRRR_VERSION/shoutrrr_linux_arm64v8_${SHOUTRRR_VERSION}.tar.gz"; \
     elif [ "${TARGETARCH}" = "amd64" ]; then \
-      curl -fL -o shoutrrr.tar.gz "https://github.com/nicholas-fedor/shoutrrr/releases/download/v$SHOUTRRR_VERSION/shoutrrr_linux_amd64_${SHOUTRRR_VERSION}.tar.gz"; \
-    fi
-RUN tar -xzf shoutrrr.tar.gz \
+      curl -L -o shoutrrr.tar.gz "https://github.com/nicholas-fedor/shoutrrr/releases/download/v$SHOUTRRR_VERSION/shoutrrr_linux_amd64_${SHOUTRRR_VERSION}.tar.gz"; \
+    elif [ "${TARGETARCH}" = "arm" ]; then \
+      curl -L -o shoutrrr.tar.gz "https://github.com/nicholas-fedor/shoutrrr/releases/download/v$SHOUTRRR_VERSION/shoutrrr_linux_armhf_${SHOUTRRR_VERSION}.tar.gz"; \
+    else \
+      echo "Error: Unsupported TARGETARCH '${TARGETARCH}'" >&2 && exit 1; \
+    fi \
+    && tar -xzf shoutrrr.tar.gz shoutrrr \
     && chmod +x shoutrrr \
     && mv shoutrrr /usr/bin/shoutrrr && rm shoutrrr.tar.gz
 
 # Install fit-tool (Garmin .FIT decoder).
 COPY --from=fit-tool /out/fit-tool /usr/bin/fit-tool
+
+# https://getcomposer.org/doc/03-cli.md#composer-allow-superuser
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+RUN touch /var/www/.env && mkdir -p /var/www/var/cache/dev /var/www/var/log
+
+# Ordered from least to most frequently changed. New top-level runtime directories must be added here.
+COPY resources/ ./resources/
+COPY vendor/ ./vendor/
+COPY composer.json composer.lock LICENSE ./
+COPY docker/app/config/php.ini ${PHP_INI_DIR}/php.ini
+COPY docker/app/config/Caddyfile /etc/frankenphp/Caddyfile
+COPY docker/app/config/snippets/ /etc/frankenphp/snippets/
+COPY --chmod=755 docker/app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY bin/ ./bin/
+COPY config/ ./config/
+COPY migrations/ ./migrations/
+COPY public/ ./public/
+COPY translations/ ./translations/
+COPY templates/ ./templates/
+COPY src/ ./src/
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]

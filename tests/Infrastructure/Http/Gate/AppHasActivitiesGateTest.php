@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Http\Gate;
 
 use App\Domain\Activity\ActivityIdRepository;
@@ -84,6 +86,9 @@ class AppHasActivitiesGateTest extends ContainerTestCase
         $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function provideExemptAdminPaths(): iterable
     {
         yield 'admin root' => ['/admin'];

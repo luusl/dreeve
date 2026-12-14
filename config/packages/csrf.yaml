@@ -1,12 +1,8 @@
-# Enable stateless CSRF protection for forms and logins/logouts
+# yaml-language-server: $schema=../schema.json
+# Enable stateless CSRF protection for logins/logouts and the admin panel
 framework:
-    form:
-        csrf_protection:
-            token_id: submit
-
     csrf_protection:
         stateless_token_ids:
-            - submit
             - authenticate
             - logout
-            - dispatch-command
+            - !php/const App\Infrastructure\Security\AdminCsrfToken::ID

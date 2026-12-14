@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Api;
 
 use App\Infrastructure\Config\PlatformEnvironment;
+use App\Infrastructure\Exception\EntityNotFound;
 use App\Infrastructure\Http\ServerErrorLogger;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-final readonly class ApiExceptionListener implements EventSubscriberInterface
+final readonly class ApiExceptionListener
 {
     private const string PATH_PREFIX = '/api/v1';
 
@@ -23,6 +24,7 @@ final readonly class ApiExceptionListener implements EventSubscriberInterface
     ) {
     }
 
+    #[AsEventListener(event: KernelEvents::EXCEPTION, priority: -16)]
     public function onKernelException(ExceptionEvent $event): void
     {
         $path = $event->getRequest()->getPathInfo();
@@ -35,6 +37,7 @@ final readonly class ApiExceptionListener implements EventSubscriberInterface
 
         $statusCode = match (true) {
             $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+            $exception instanceof EntityNotFound => Response::HTTP_NOT_FOUND,
             $exception instanceof \InvalidArgumentException,
             $exception instanceof BadRequestException => Response::HTTP_BAD_REQUEST,
             default => Response::HTTP_INTERNAL_SERVER_ERROR,
@@ -58,20 +61,13 @@ final readonly class ApiExceptionListener implements EventSubscriberInterface
                 default => ApiErrorCode::INTERNAL_ERROR,
             },
             message: match (true) {
-                $exception instanceof HttpExceptionInterface => $exception->getMessage(),
+                $exception instanceof HttpExceptionInterface,
+                $exception instanceof EntityNotFound => $exception->getMessage(),
                 PlatformEnvironment::DEV === $this->platformEnvironment => sprintf('%s: %s', $exception::class, $exception->getMessage()),
                 Response::HTTP_BAD_REQUEST === $statusCode => 'The request could not be processed.',
                 default => 'Something went wrong.',
             },
             headers: $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [],
         ));
-    }
-
-    /**
-     * @codeCoverageIgnore
-     */
-    public static function getSubscribedEvents(): array
-    {
-        return [KernelEvents::EXCEPTION => [['onKernelException', -16]]];
     }
 }

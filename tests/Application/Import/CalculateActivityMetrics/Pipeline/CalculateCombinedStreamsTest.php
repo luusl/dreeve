@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Import\CalculateActivityMetrics\Pipeline;
 
 use App\Application\Import\CalculateActivityMetrics\Pipeline\CalculateCombinedStreams;
@@ -12,15 +14,13 @@ use App\Domain\Activity\Stream\CombinedStream\ActivityStreamCombiner;
 use App\Domain\Activity\Stream\CombinedStream\CombinedActivityStreamRepository;
 use App\Domain\Activity\Stream\CombinedStream\CombinedStreamType;
 use App\Domain\Activity\Stream\StreamType;
+use App\Domain\Import\Lock\ImportDataLock;
 use App\Domain\Settings\SettingsName;
 use App\Domain\Settings\SettingsRepository;
 use App\Infrastructure\Measurement\UnitSystem;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Mutex\Mutex;
 use App\Tests\ContainerTestCase;
 use App\Tests\Domain\Activity\ActivityBuilder;
 use App\Tests\Domain\Activity\Stream\ActivityStreamBuilder;
-use App\Tests\Infrastructure\Time\Clock\PausedClock;
 use App\Tests\ProvideSnapshotAssertion;
 use App\Tests\SpyOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +50,9 @@ class CalculateCombinedStreamsTest extends ContainerTestCase
         $this->assertCompressedDatabaseQueryMatchesSnapshot('SELECT * FROM CombinedActivityStream');
     }
 
+    /**
+     * @return iterable<string, array{SportType, bool, UnitSystem}>
+     */
     public static function provideActivities(): iterable
     {
         yield 'ride' => [SportType::RIDE, false, UnitSystem::METRIC];
@@ -166,11 +169,7 @@ class CalculateCombinedStreamsTest extends ContainerTestCase
             combinedActivityStreamRepository: $this->getContainer()->get(CombinedActivityStreamRepository::class),
             activityStreamCombiner: $this->getContainer()->get(ActivityStreamCombiner::class),
             settingsRepository: $settingsRepository,
-            mutex: new Mutex(
-                connection: $this->getConnection(),
-                clock: PausedClock::fromString('2025-12-04'),
-                lockName: LockName::IMPORT_DATA,
-            )
+            importDataLock: $this->getContainer()->get(ImportDataLock::class),
         )->process($output);
 
         $combinedStream = $this->getContainer()->get(CombinedActivityStreamRepository::class)
@@ -389,9 +388,6 @@ class CalculateCombinedStreamsTest extends ContainerTestCase
         parent::setUp();
 
         $this->calculateCombinedStreams = $this->getContainer()->get(CalculateCombinedStreams::class);
-        $this->getConnection()->executeStatement(
-            'INSERT INTO KeyValue (`key`, `value`) VALUES (:key, :value)',
-            ['key' => 'lock.importData', 'value' => '{"lockAcquiredBy": "test"}']
-        );
+        $this->getContainer()->get(ImportDataLock::class)->acquire();
     }
 }

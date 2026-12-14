@@ -16,9 +16,7 @@ use App\Infrastructure\Measurement\Velocity\MetersPerSecond;
 use App\Infrastructure\ValueObject\Geography\Coordinate;
 use App\Infrastructure\ValueObject\Geography\Latitude;
 use App\Infrastructure\ValueObject\Geography\Longitude;
-use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
-#[AsTaggedItem(priority: 100)]
 final readonly class InitializeActivity implements ActivityImportStep
 {
     public function __construct(
@@ -54,8 +52,8 @@ final readonly class InitializeActivity implements ActivityImportStep
                 ->withMovingTimeInSeconds($rawStravaData['moving_time'] ?? 0)
                 ->withElevation(Meter::from($rawStravaData['total_elevation_gain']))
                 ->withStartingCoordinate(Coordinate::createFromOptionalLatAndLng(
-                    Latitude::fromOptionalString($rawStravaData['start_latlng'][0] ?? null),
-                    Longitude::fromOptionalString($rawStravaData['start_latlng'][1] ?? null),
+                    Latitude::fromOptionalString((string) ($rawStravaData['start_latlng'][0] ?? '')),
+                    Longitude::fromOptionalString((string) ($rawStravaData['start_latlng'][1] ?? '')),
                 ))
                 ->withPolyline($rawStravaData['map']['summary_polyline'] ?? null)
                 ->withGear($gearId)

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Milestone\FunComparison;
 
 use App\Domain\Milestone\FunComparison\ElevationFunComparison;
@@ -25,7 +27,7 @@ class ElevationFunComparisonTest extends TestCase
         $this->assertNull(ElevationFunComparison::resolve(Meter::from(299)));
     }
 
-    #[DataProvider(methodName: 'resolveProvider')]
+    #[DataProvider('resolveProvider')]
     public function testResolve(float $meters, ElevationFunComparison $expected): void
     {
         $this->assertEquals($expected, ElevationFunComparison::resolve(Meter::from($meters)));

@@ -10,7 +10,9 @@ use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
 use App\Infrastructure\CQRS\Command\ProvidesFlashMessage;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use App\Infrastructure\Serialization\Input;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class EnrichActivity extends DomainCommand implements DeserializableCommand, ProvidesFlashMessage
 {
@@ -21,14 +23,10 @@ final readonly class EnrichActivity extends DomainCommand implements Deserializa
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        if (!isset($payload['activityId']) || !is_string($payload['activityId'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('An "activityId" is required.');
-        }
-
         return new self(
-            activityId: ActivityId::fromString($payload['activityId']),
+            activityId: ActivityId::fromString($input->string('activityId') ?? throw CouldNotDeserializeCommand::invalidPayload('An "activityId" is required.')),
         );
     }
 
@@ -37,8 +35,8 @@ final readonly class EnrichActivity extends DomainCommand implements Deserializa
         return $this->activityId;
     }
 
-    public function getFlashMessage(TranslatorInterface $translator): string
+    public function getFlashMessage(): TranslatableInterface
     {
-        return $translator->trans('Weather and reverse geocoding have been retrieved.', [], 'admin');
+        return new TranslatableMessage('Weather and reverse geocoding have been retrieved.', domain: 'admin');
     }
 }

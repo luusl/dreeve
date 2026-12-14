@@ -12,22 +12,37 @@ use PHPUnit\Framework\TestCase;
 class FitSportTypeTest extends TestCase
 {
     #[DataProvider('provideSportMappings')]
-    public function testResolve(?int $sport, ?int $subSport, ?SportType $expectedSportType): void
+    public function testToSportType(?int $sport, ?int $subSport, ?SportType $expectedSportType): void
     {
-        $this->assertSame($expectedSportType, FitSportType::resolve($sport, $subSport));
+        $this->assertSame($expectedSportType, FitSportType::fromSession(
+            sport: $sport,
+            subSport: $subSport,
+            sportProfileName: null,
+        )->toSportType());
     }
 
     #[DataProvider('provideSportProfileNameMappings')]
-    public function testResolveUsesSportProfileNameForGenericSport(string $sportProfileName, SportType $expectedSportType): void
+    public function testToSportTypeUsesSportProfileNameForGenericSport(string $sportProfileName, SportType $expectedSportType): void
     {
-        $this->assertSame($expectedSportType, FitSportType::resolve(0, 0, $sportProfileName));
+        $this->assertSame($expectedSportType, FitSportType::fromSession(
+            sport: 0,
+            subSport: 0,
+            sportProfileName: $sportProfileName,
+        )->toSportType());
     }
 
-    public function testResolveDoesNotLetSportProfileNameOverrideAKnownSport(): void
+    public function testToSportTypeDoesNotLetSportProfileNameOverrideAKnownSport(): void
     {
-        $this->assertSame(SportType::RIDE, FitSportType::resolve(2, null, 'Padel'));
+        $this->assertSame(SportType::RIDE, FitSportType::fromSession(
+            sport: 2,
+            subSport: null,
+            sportProfileName: 'Padel',
+        )->toSportType());
     }
 
+    /**
+     * @return array<string, array{string, SportType}>
+     */
     public static function provideSportProfileNameMappings(): array
     {
         return [
@@ -40,6 +55,9 @@ class FitSportTypeTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, array{?int, ?int, ?SportType}>
+     */
     public static function provideSportMappings(): array
     {
         return [
@@ -125,7 +143,7 @@ class FitSportTypeTest extends TestCase
             'racket / table tennis' => [64, 97, SportType::TABLE_TENNIS],
             'wheelchair push walk' => [65, null, SportType::WHEELCHAIR],
             'wheelchair push run' => [66, null, SportType::WHEELCHAIR],
-            'disc golf' => [69, null, SportType::WORKOUT],
+            'disc golf' => [69, null, SportType::DISC_GOLF],
             'cricket' => [71, null, SportType::CRICKET],
             'volleyball' => [75, null, SportType::VOLLEYBALL],
             'dance' => [83, null, SportType::DANCE],

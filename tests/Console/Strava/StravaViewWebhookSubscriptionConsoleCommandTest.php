@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Console\Strava;
 
 use App\Console\Strava\StravaViewWebhookSubscriptionConsoleCommand;
@@ -15,7 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 class StravaViewWebhookSubscriptionConsoleCommandTest extends ConsoleCommandTestCase
 {
     private StravaViewWebhookSubscriptionConsoleCommand $stravaViewWebhookSubscriptionConsoleCommand;
-    private MockObject $logger;
+    private LoggerInterface&MockObject $logger;
 
     public function testExecute(): void
     {
@@ -54,7 +56,7 @@ class StravaViewWebhookSubscriptionConsoleCommandTest extends ConsoleCommandTest
         );
         $command->run($this->createStub(Input::class), $output);
 
-        $this->assertStringContainsString('No webhook subscriptions found', $output);
+        $this->assertStringContainsString('No webhook subscriptions found', (string) $output);
     }
 
     #[\Override]

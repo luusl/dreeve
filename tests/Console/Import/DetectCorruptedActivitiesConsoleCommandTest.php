@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Console\Import;
 
 use App\Console\Import\DetectCorruptedActivitiesConsoleCommand;
@@ -46,10 +48,10 @@ class DetectCorruptedActivitiesConsoleCommandTest extends ConsoleCommandTestCase
         $this->getConnection()->executeStatement(
             'INSERT INTO Activity (activityId, data, startDateTime, sportType, name, distance,
                                     elevation, averageSpeed, maxSpeed, movingTimeInSeconds, elapsedTimeInSeconds,
-                                    totalImageCount, worldType, importSource)
+                                    worldType, importSource)
                 VALUES (:activityId, :data, :startDateTime, :sportType, :name, :distance,
                         :elevation, :averageSpeed, :maxSpeed, :movingTimeInSeconds, :elapsedTimeInSeconds,
-                        :totalImageCount, :worldType, :importSource)',
+                        :worldType, :importSource)',
             [
                 'activityId' => 'activity-test',
                 'data' => '{"name": "Ride", "distance": 42,}',
@@ -62,7 +64,6 @@ class DetectCorruptedActivitiesConsoleCommandTest extends ConsoleCommandTestCase
                 'maxSpeed' => 4200,
                 'movingTimeInSeconds' => 4200,
                 'elapsedTimeInSeconds' => 4200,
-                'totalImageCount' => 1,
                 'worldType' => WorldType::REAL_WORLD->value,
                 'importSource' => ImportSource::STRAVA_API->value,
             ]
@@ -92,10 +93,10 @@ class DetectCorruptedActivitiesConsoleCommandTest extends ConsoleCommandTestCase
         $this->getConnection()->executeStatement(
             'INSERT INTO Activity (activityId, data, startDateTime, sportType, name, distance,
                                     elevation, averageSpeed, maxSpeed, movingTimeInSeconds, elapsedTimeInSeconds,
-                                    totalImageCount, worldType, importSource)
+                                    worldType, importSource)
                 VALUES (:activityId, :data, :startDateTime, :sportType, :name, :distance,
                         :elevation, :averageSpeed, :maxSpeed, :movingTimeInSeconds, :elapsedTimeInSeconds,
-                        :totalImageCount, :worldType, :importSource)',
+                        :worldType, :importSource)',
             [
                 'activityId' => 'activity-test',
                 'data' => '{"name": "Ride", "distance": 42,}',
@@ -108,7 +109,6 @@ class DetectCorruptedActivitiesConsoleCommandTest extends ConsoleCommandTestCase
                 'maxSpeed' => 4200,
                 'movingTimeInSeconds' => 4200,
                 'elapsedTimeInSeconds' => 4200,
-                'totalImageCount' => 1,
                 'worldType' => WorldType::REAL_WORLD->value,
                 'importSource' => ImportSource::STRAVA_API->value,
             ]
@@ -280,7 +280,7 @@ class DetectCorruptedActivitiesConsoleCommandTest extends ConsoleCommandTestCase
                 'activityId' => 'activity-test-2',
                 'streamType' => StreamType::WATTS->value,
                 'metricType' => ActivityStreamMetricType::NORMALIZED_POWER->value,
-                'data' => 'this is not a valid ZSTD frame',
+                'data' => (string) CompressedString::fromUncompressed('{"name": "Ride", "distance": 42,}'),
             ]
         );
 

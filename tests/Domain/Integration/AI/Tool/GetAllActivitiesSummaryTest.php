@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Integration\AI\Tool;
 
 use App\Domain\Activity\ActivityId;
@@ -14,7 +16,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class GetAllActivitiesSummaryTest extends ContainerTestCase
 {
-    #[DataProvider(methodName: 'provideSummaries')]
+    /**
+     * @param list<string> $expectedIds
+     */
+    #[DataProvider('provideSummaries')]
     public function testItSummarizes(?int $limit, ?string $from, ?string $to, array $expectedIds): void
     {
         foreach (['1' => '2025-01-01 08:00:00', '2' => '2025-01-15 08:00:00', '3' => '2025-02-01 23:30:00', '4' => '2025-03-01 08:00:00'] as $id => $startDateTime) {
@@ -37,6 +42,9 @@ class GetAllActivitiesSummaryTest extends ContainerTestCase
         $this->assertSame(4, $summary['totalActivityCount']);
     }
 
+    /**
+     * @return iterable<string, array{?int, ?string, ?string, list<string>}>
+     */
     public static function provideSummaries(): iterable
     {
         yield 'defaults' => [null, null, null, ['4', '3', '2', '1']];

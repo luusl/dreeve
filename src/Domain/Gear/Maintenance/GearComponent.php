@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Gear\Maintenance;
 
-use App\Domain\Activity\SportType\SportType;
 use App\Domain\Activity\SportType\SportTypes;
 use App\Domain\Gear\Maintenance\Installation\GearComponentInstallation;
 use App\Domain\Gear\Maintenance\Installation\GearComponentInstallations;
@@ -13,9 +12,12 @@ use App\Domain\Gear\Maintenance\Task\IntervalUnit;
 use App\Domain\Gear\Maintenance\Task\MaintenanceTask;
 use App\Domain\Gear\Maintenance\Task\MaintenanceTaskId;
 use App\Domain\Gear\Maintenance\Task\MaintenanceTasks;
+use App\Domain\Media\MediaItem;
+use App\Domain\Media\MediaItemId;
 use App\Infrastructure\Eventing\RecordsEvents;
 use App\Infrastructure\ValueObject\String\Name;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Money\Currency;
 use Money\Money;
@@ -26,23 +28,25 @@ final class GearComponent implements \JsonSerializable
 {
     use RecordsEvents;
 
-    #[ORM\Column(type: 'json')]
+    #[ORM\Column(type: Types::JSON)]
     private readonly MaintenanceTasks $maintenanceTasks;
 
+    private ?MediaItem $mediaItem = null;
+
     private function __construct(
-        #[ORM\Id, ORM\Column(name: 'gearComponentId', type: 'string', unique: true)]
+        #[ORM\Id, ORM\Column(name: 'gearComponentId', type: Types::STRING, unique: true)]
         private readonly GearComponentId $id,
-        #[ORM\Column(type: 'string')]
+        #[ORM\Column(type: Types::STRING)]
         private readonly Name $label,
-        #[ORM\Column(type: 'json')]
+        #[ORM\Column(type: Types::JSON)]
         private readonly GearComponentInstallations $installations,
-        #[ORM\Column(type: 'string', nullable: true)]
-        private readonly ?string $localImagePath,
+        #[ORM\Column(type: Types::STRING, nullable: true)]
+        private readonly ?MediaItemId $mediaItemId,
         #[ORM\Embedded(class: Money::class)]
         private readonly ?Money $purchasePrice,
-        #[ORM\Column(type: 'boolean')]
+        #[ORM\Column(type: Types::BOOLEAN)]
         private readonly bool $isRetired,
-        #[ORM\Column(type: 'text', nullable: true)]
+        #[ORM\Column(type: Types::TEXT, nullable: true)]
         private readonly ?string $notes,
     ) {
         $this->maintenanceTasks = MaintenanceTasks::empty();
@@ -52,7 +56,7 @@ final class GearComponent implements \JsonSerializable
         GearComponentId $id,
         Name $label,
         GearComponentInstallations $installations,
-        ?string $localImagePath,
+        ?MediaItemId $mediaItemId,
         ?Money $purchasePrice,
         bool $isRetired,
         ?string $notes,
@@ -61,7 +65,7 @@ final class GearComponent implements \JsonSerializable
             id: $id,
             label: $label,
             installations: $installations,
-            localImagePath: $localImagePath,
+            mediaItemId: $mediaItemId,
             purchasePrice: $purchasePrice,
             isRetired: $isRetired,
             notes: $notes,
@@ -92,11 +96,11 @@ final class GearComponent implements \JsonSerializable
                     parent: InstallationParent::fromString($installation['parent']),
                     from: isset($installation['from']) ? SerializableDateTime::fromString($installation['from']) : null,
                     until: isset($installation['until']) ? SerializableDateTime::fromString($installation['until']) : null,
-                    sportTypes: SportTypes::fromArray(array_map(SportType::from(...), $installation['sportTypes'])),
+                    sportTypes: SportTypes::fromValues($installation['sportTypes']),
                 ),
                 $component['installations']
             )),
-            localImagePath: $component['localImagePath'] ?? null,
+            mediaItemId: MediaItemId::fromOptionalString($component['mediaItemId'] ?? null),
             purchasePrice: $purchasePrice,
             isRetired: (bool) $component['isRetired'],
             notes: $component['notes'],
@@ -163,21 +167,33 @@ final class GearComponent implements \JsonSerializable
         return $clone;
     }
 
-    public function getLocalImagePath(): ?string
+    public function getMediaItemId(): ?MediaItemId
     {
-        return $this->localImagePath;
+        return $this->mediaItemId;
     }
 
-    public function withLocalImagePath(?string $localImagePath): self
+    public function withMediaItemId(?MediaItemId $mediaItemId): self
     {
         $clone = clone ($this, [
-            'localImagePath' => $localImagePath,
+            'mediaItemId' => $mediaItemId,
         ]);
-        if ($this->localImagePath !== $localImagePath) {
+        if ((string) $this->mediaItemId !== (string) $mediaItemId) {
             $clone->recordThat(new GearComponentWasUpdated());
         }
 
         return $clone;
+    }
+
+    public function getMediaItem(): ?MediaItem
+    {
+        return $this->mediaItem;
+    }
+
+    public function withMediaItem(?MediaItem $mediaItem): self
+    {
+        return clone ($this, [
+            'mediaItem' => $mediaItem,
+        ]);
     }
 
     public function getPurchasePrice(): ?Money
@@ -259,7 +275,7 @@ final class GearComponent implements \JsonSerializable
         $component = [
             'id' => (string) $this->id,
             'label' => (string) $this->label,
-            'localImagePath' => $this->localImagePath,
+            'mediaItemId' => $this->mediaItemId,
             'isRetired' => $this->isRetired,
             'notes' => $this->notes,
             'installations' => $this->installations,

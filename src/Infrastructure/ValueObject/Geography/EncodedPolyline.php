@@ -55,6 +55,16 @@ final readonly class EncodedPolyline extends NonEmptyStringLiteral
         );
     }
 
+    public function getEndingCoordinate(): Coordinate
+    {
+        $points = $this->decodePoints();
+
+        return Coordinate::createFromLatAndLng(
+            latitude: Latitude::fromString((string) $points[count($points) - 2]),
+            longitude: Longitude::fromString((string) $points[count($points) - 1]),
+        );
+    }
+
     /**
      * @return float[]
      */
@@ -72,6 +82,29 @@ final readonly class EncodedPolyline extends NonEmptyStringLiteral
             fn (array $pair): array => [$pair[0], $pair[1]],
             array_chunk($this->decode(), 2)
         );
+    }
+
+    public function distanceInMeterTo(Coordinate $coordinate): float
+    {
+        $latitude = $coordinate->getLatitude()->toFloat();
+        $longitude = $coordinate->getLongitude()->toFloat();
+        $points = $this->decodeAndPairLatLng();
+
+        $shortestDistance = INF;
+        foreach ($points as $index => [$fromLatitude, $fromLongitude]) {
+            [$toLatitude, $toLongitude] = $points[$index + 1] ?? [$fromLatitude, $fromLongitude];
+
+            $shortestDistance = min($shortestDistance, GeoMath::distanceToSegment(
+                latitude: $latitude,
+                longitude: $longitude,
+                fromLatitude: $fromLatitude,
+                fromLongitude: $fromLongitude,
+                toLatitude: $toLatitude,
+                toLongitude: $toLongitude,
+            ));
+        }
+
+        return $shortestDistance;
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Challenge\Consistency;
 
 use App\Domain\Activity\SportType\SportType;
@@ -8,6 +10,7 @@ use App\Domain\Challenge\Consistency\ChallengeConsistencyType;
 use App\Domain\Challenge\Consistency\ConsistencyChallenge;
 use App\Domain\Challenge\Consistency\ConsistencyChallenges;
 use App\Domain\Dashboard\InvalidDashboardLayout;
+use App\Infrastructure\Serialization\Input;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -110,24 +113,29 @@ class ConsistencyChallengesTest extends TestCase
 
         $this->assertEquals(
             $theConfig,
-            ConsistencyChallenges::fromConfig(self::getValidYml()),
+            ConsistencyChallenges::fromConfig(Input::from(['challenges' => self::getValidYml()])),
         );
 
         $this->assertEquals(
             $theConfig,
-            ConsistencyChallenges::fromConfig([])
+            ConsistencyChallenges::fromConfig(Input::from(['challenges' => []]))
+        );
+
+        $this->assertEquals(
+            $theConfig,
+            ConsistencyChallenges::fromConfig(Input::from([]))
         );
     }
 
     public function testFromConfigurationWithNumberOfActivities(): void
     {
-        $theConfig = ConsistencyChallenges::fromConfig([[
+        $theConfig = ConsistencyChallenges::fromConfig(Input::from(['challenges' => [[
             'label' => 'A test',
             'type' => 'numberOfActivities',
             'unit' => '',
             'goal' => 100,
             'sportTypesToInclude' => ['Run', 'TrailRun', 'VirtualRun'],
-        ]]);
+        ]]]));
 
         $this->assertEquals(
             $theConfig,
@@ -147,13 +155,13 @@ class ConsistencyChallengesTest extends TestCase
 
     public function testWithEmptySportTypes(): void
     {
-        $theConfig = ConsistencyChallenges::fromConfig([[
+        $theConfig = ConsistencyChallenges::fromConfig(Input::from(['challenges' => [[
             'label' => 'A test',
             'type' => 'numberOfActivities',
             'unit' => '',
             'goal' => 100,
             'sportTypesToInclude' => [],
-        ]]);
+        ]]]));
 
         $this->assertEquals(
             $theConfig,
@@ -169,18 +177,26 @@ class ConsistencyChallengesTest extends TestCase
         );
     }
 
-    #[DataProvider(methodName: 'provideInvalidConfig')]
+    /**
+     * @param array<array-key, mixed> $config
+     */
+    #[DataProvider('provideInvalidConfig')]
     public function testFromConfigurationItShouldThrow(array $config, string $expectedException): void
     {
         $this->expectExceptionObject(new InvalidDashboardLayout($expectedException));
-        ConsistencyChallenges::fromConfig($config);
+        ConsistencyChallenges::fromConfig(Input::from(['challenges' => $config]));
     }
 
+    /**
+     * @return iterable<string, array{array<array-key, mixed>, string}>
+     */
     public static function provideInvalidConfig(): iterable
     {
         $yml = self::getValidYml();
         $yml[0] = 'lol';
         yield 'invalid configuration provided' => [$yml, 'Invalid Challenge configuration provided'];
+
+        yield 'challenges is not a list' => [['k' => self::getValidYml()[0]], 'Invalid Challenge configuration provided'];
 
         $yml = self::getValidYml();
         unset($yml[0]['label']);
@@ -199,6 +215,10 @@ class ConsistencyChallengesTest extends TestCase
         yield 'empty "unit"' => [$yml, '"unit" property is required for challenge type "distance"'];
 
         $yml = self::getValidYml();
+        $yml[0]['unit'] = ' ';
+        yield 'blank "unit"' => [$yml, '"unit" property is required for challenge type "distance"'];
+
+        $yml = self::getValidYml();
         unset($yml[0]['goal']);
         yield 'missing "goal" key' => [$yml, '"goal" property is required'];
 
@@ -208,19 +228,39 @@ class ConsistencyChallengesTest extends TestCase
 
         $yml = self::getValidYml();
         $yml[0]['label'] = '';
-        yield 'empty "label"' => [$yml, '"label" property cannot be empty'];
+        yield 'empty "label"' => [$yml, '"label" property is required'];
+
+        $yml = self::getValidYml();
+        $yml[0]['label'] = 5;
+        yield 'non-string "label"' => [$yml, '"label" property cannot be empty'];
+
+        $yml = self::getValidYml();
+        $yml[0]['goal'] = '';
+        yield 'empty "goal"' => [$yml, '"goal" property is required'];
 
         $yml = self::getValidYml();
         $yml[0]['goal'] = 'LOL';
         yield 'invalid "goal"' => [$yml, '"goal" property must be a valid number'];
 
         $yml = self::getValidYml();
+        $yml[0]['goal'] = '1e400';
+        yield 'infinite "goal"' => [$yml, '"goal" property must be a valid number'];
+
+        $yml = self::getValidYml();
         $yml[0]['type'] = 'LOL';
         yield 'invalid "type"' => [$yml, '"LOL" is not a valid type'];
 
         $yml = self::getValidYml();
+        $yml[0]['type'] = ' ';
+        yield 'blank "type"' => [$yml, '"type" property is required'];
+
+        $yml = self::getValidYml();
         $yml[0]['sportTypesToInclude'] = 'LOL';
         yield 'invalid "sportTypesToInclude"' => [$yml, '"sportTypesToInclude" property must be an array'];
+
+        $yml = self::getValidYml();
+        $yml[0]['sportTypesToInclude'] = ['Ride', ' '];
+        yield 'blank sport type in "sportTypesToInclude"' => [$yml, '"sportTypesToInclude" property must be an array'];
 
         $yml = self::getValidYml();
         $yml[0]['sportTypesToInclude'] = ['test'];
@@ -237,6 +277,9 @@ class ConsistencyChallengesTest extends TestCase
         yield 'invalid "type and unit" combo 2' => [$yml, 'The unit "km" is not valid for challenge type "movingTime"'];
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private static function getValidYml(): array
     {
         return [

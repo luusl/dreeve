@@ -10,6 +10,7 @@ use App\Domain\Activity\SportType\SportType;
 use App\Domain\Activity\WorkoutType;
 use App\Domain\Gear\GearId;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
+use App\Infrastructure\Serialization\Input;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,7 @@ class ManuallyCreateActivityTest extends TestCase
 {
     public function testFromPayload(): void
     {
-        $command = ManuallyCreateActivity::fromPayload([
+        $command = ManuallyCreateActivity::fromPayload(Input::from([
             'name' => '  My manual activity  ',
             'description' => 'A nice run',
             'sportType' => 'Run',
@@ -33,7 +34,7 @@ class ManuallyCreateActivityTest extends TestCase
             'gearId' => 'gear-1',
             'isCommute' => 'true',
             'isGroupActivity' => 'true',
-        ]);
+        ]));
 
         $this->assertEquals(ActivityName::fromString('My manual activity'), $command->getName());
         $this->assertSame('A nice run', $command->getDescription());
@@ -49,23 +50,23 @@ class ManuallyCreateActivityTest extends TestCase
         $this->assertSame(171, $command->getMaxHeartRate());
         $this->assertTrue($command->isCommute());
         $this->assertTrue($command->isGroupActivity());
-        $this->assertSame([], $command->getNewImages());
+        $this->assertSame([], $command->getNewMediaItems());
     }
 
-    public function testFromPayloadWithSecondsInStartDateTime(): void
+    public function testFromPayloadKeepsTheSecondsOfTheStartDateTime(): void
     {
-        $command = ManuallyCreateActivity::fromPayload([
-            ...self::validPayload(),
+        $command = ManuallyCreateActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
             'startDateTime' => '2023-10-17T16:15:32',
-        ]);
+        ]));
 
-        $this->assertEquals(SerializableDateTime::fromString('2023-10-17 16:15:00'), $command->getStartDateTime());
+        $this->assertEquals(SerializableDateTime::fromString('2023-10-17 16:15:32'), $command->getStartDateTime());
     }
 
     public function testFromPayloadWithEmptyOptionalFields(): void
     {
-        $command = ManuallyCreateActivity::fromPayload([
-            ...self::validPayload(),
+        $command = ManuallyCreateActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
             'description' => '   ',
             'gearId' => '',
             'elevation' => '',
@@ -73,7 +74,7 @@ class ManuallyCreateActivityTest extends TestCase
             'averageHeartRate' => '',
             'maxHeartRate' => ' ',
             'workoutType' => '',
-        ]);
+        ]));
 
         $this->assertNull($command->getDescription());
         $this->assertNull($command->getGearId());
@@ -88,27 +89,27 @@ class ManuallyCreateActivityTest extends TestCase
 
     public function testFromPayloadWithPartialDuration(): void
     {
-        $command = ManuallyCreateActivity::fromPayload([
-            ...self::validPayload(),
+        $command = ManuallyCreateActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
             'duration' => ['minutes' => '50'],
-        ]);
+        ]));
 
         $this->assertSame(3000, $command->getDurationInSeconds());
     }
 
-    public function testFromPayloadParsesNewImages(): void
+    public function testFromPayloadParsesNewMediaItems(): void
     {
-        $command = ManuallyCreateActivity::fromPayload([
-            ...self::validPayload(),
-            'images' => json_encode([
+        $command = ManuallyCreateActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
+            'mediaItems' => json_encode([
                 ['status' => 'new', 'filename' => 'photo.jpg', 'content' => base64_encode('binary-content')],
             ]),
-        ]);
+        ]));
 
-        $newImages = $command->getNewImages();
-        $this->assertCount(1, $newImages);
-        $this->assertSame('jpg', $newImages[0]->getFilename()->getExtension());
-        $this->assertSame('binary-content', $newImages[0]->getContent());
+        $newMediaItems = $command->getNewMediaItems();
+        $this->assertCount(1, $newMediaItems);
+        $this->assertSame('jpg', $newMediaItems[0]->getFilename()->getExtension());
+        $this->assertSame('binary-content', $newMediaItems[0]->getContent());
     }
 
     /**
@@ -119,7 +120,7 @@ class ManuallyCreateActivityTest extends TestCase
     {
         $this->expectExceptionObject(CouldNotDeserializeCommand::invalidPayload($expectedExceptionMessage));
 
-        ManuallyCreateActivity::fromPayload([...self::validPayload(), ...$payload]);
+        ManuallyCreateActivity::fromPayload(Input::from([...$this->validPayload(), ...$payload]));
     }
 
     /**
@@ -128,7 +129,7 @@ class ManuallyCreateActivityTest extends TestCase
     public static function provideInvalidPayloads(): iterable
     {
         yield 'missing name' => [['name' => null], 'A "name" is required.'];
-        yield 'empty name' => [['name' => '   '], 'The name cannot be empty.'];
+        yield 'empty name' => [['name' => '   '], 'A "name" is required.'];
         yield 'missing sportType' => [['sportType' => null], 'A valid "sportType" is required.'];
         yield 'invalid sportType' => [['sportType' => 'NotARealSport'], 'A valid "sportType" is required.'];
         yield 'invalid workoutType' => [['workoutType' => 'NotARealWorkout'], 'The "workoutType" is invalid.'];
@@ -152,7 +153,7 @@ class ManuallyCreateActivityTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private static function validPayload(): array
+    private function validPayload(): array
     {
         return [
             'name' => 'My manual activity',

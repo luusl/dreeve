@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Import\StravaImport\ImportGear;
 
 use App\Application\Import\StravaImport\ImportGear\ImportGear;
@@ -68,6 +70,9 @@ class ImportGearCommandHandlerTest extends ContainerTestCase
         $this->assertSame(implode("\n", $expectedOutput), (string) $output);
     }
 
+    /**
+     * @return iterable<string, array{int, list<string>|null, list<string>}>
+     */
     public static function provideImports(): iterable
     {
         yield 'all gear' => [10000, null, [

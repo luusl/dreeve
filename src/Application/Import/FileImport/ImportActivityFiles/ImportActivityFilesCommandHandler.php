@@ -15,23 +15,24 @@ use App\Domain\Activity\Scan\ActivityScanRepository;
 use App\Domain\Activity\Scan\ActivityScanType;
 use App\Domain\Activity\Shifting\ActivityDrivetrainUsageRepository;
 use App\Domain\Activity\Stream\ActivityStreamRepository;
+use App\Domain\Import\ActivityFileName;
 use App\Domain\Import\FileImport;
 use App\Domain\Import\FileImportId;
 use App\Domain\Import\FileImportRepository;
 use App\Domain\Import\FileImportStatus;
 use App\Domain\Import\FileParser\CouldNotParseActivityFile;
+use App\Domain\Import\FileParser\FitFileSplitter;
 use App\Domain\Import\FileParser\RawActivityFile;
 use App\Domain\Import\FileParser\UnsupportedFileType;
+use App\Domain\Import\InvalidActivityFileName;
+use App\Domain\Import\Lock\ImportDataLock;
+use App\Domain\Import\SupportedFileExtension;
 use App\Domain\Import\WatchDirectory;
 use App\Infrastructure\CQRS\Command\Command;
 use App\Infrastructure\CQRS\Command\CommandHandler;
-use App\Infrastructure\DependencyInjection\Mutex\WithMutex;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Mutex\Mutex;
 use App\Infrastructure\Time\Clock\Clock;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
-#[WithMutex(lockName: LockName::IMPORT_DATA)]
 final readonly class ImportActivityFilesCommandHandler implements CommandHandler
 {
     /**
@@ -47,7 +48,8 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
         private ActivityLapRepository $activityLapRepository,
         private ActivityDrivetrainUsageRepository $activityDrivetrainUsageRepository,
         private FileImportRepository $fileImportRepository,
-        private Mutex $mutex,
+        private ImportDataLock $importDataLock,
+        private FitFileSplitter $fitFileSplitter,
         private Clock $clock,
     ) {
     }
@@ -64,6 +66,41 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
             return;
         }
 
+        foreach ($this->watchDirectory->listFiles()->toArray() as $item) {
+            $filePath = $this->watchDirectory->getAbsolutePathFor($item);
+            if (SupportedFileExtension::FIT->value !== $filePath->getExtension()) {
+                continue;
+            }
+
+            $this->importDataLock->heartbeat();
+            $legs = $this->fitFileSplitter->split($this->watchDirectory->readFile($filePath));
+            if ([] === $legs) {
+                continue;
+            }
+
+            try {
+                $legFileNames = array_map(
+                    static fn (int $index, array $leg): ActivityFileName => ActivityFileName::fromString(
+                        sprintf('%s-%d-%s.fit', $filePath->getFilenameWithoutExtension(), $index + 1, $leg['sport'])
+                    ),
+                    array_keys($legs),
+                    $legs,
+                );
+            } catch (InvalidActivityFileName) {
+                continue;
+            }
+
+            foreach ($legs as $index => $leg) {
+                $this->watchDirectory->writeFile(
+                    filename: $legFileNames[$index],
+                    contents: $leg['contents'],
+                );
+            }
+            $this->watchDirectory->deleteFile($filePath);
+
+            $output->writeln(sprintf('  => Split "%s" into %d activity files', $filePath->getFilename(), count($legs)));
+        }
+
         $countImported = 0;
         $countSkipped = 0;
         $countFailed = 0;
@@ -72,7 +109,7 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
         $countTotalFilesInWatchDirectory = count($files);
         $delta = 0;
         foreach ($files as $item) {
-            $this->mutex->heartbeat();
+            $this->importDataLock->heartbeat();
             ++$delta;
             $filePath = $this->watchDirectory->getAbsolutePathFor($item);
             $context = ActivityImportContext::create($filePath);
@@ -90,7 +127,7 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
                     status: FileImportStatus::SKIPPED,
                     errorMessage: 'Skipped, activity was already imported',
                     activityId: null,
-                    importedOn: $this->clock->getCurrentDateTimeImmutable(),
+                    importedOn: $this->clock->now(),
                 ));
 
                 $output->writeln(sprintf('  => [%d/%d] Skipping "%s", activity was already imported', $delta, $countTotalFilesInWatchDirectory, $filePath->getFilename()));
@@ -108,7 +145,7 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
                     status: FileImportStatus::FAILED,
                     errorMessage: $e->getMessage(),
                     activityId: null,
-                    importedOn: $this->clock->getCurrentDateTimeImmutable(),
+                    importedOn: $this->clock->now(),
                 ));
                 $this->watchDirectory->deleteFile($filePath);
 
@@ -149,7 +186,7 @@ final readonly class ImportActivityFilesCommandHandler implements CommandHandler
                 status: FileImportStatus::SUCCESS,
                 errorMessage: null,
                 activityId: $activityId,
-                importedOn: $this->clock->getCurrentDateTimeImmutable(),
+                importedOn: $this->clock->now(),
             ));
 
             $this->watchDirectory->deleteFile($filePath);

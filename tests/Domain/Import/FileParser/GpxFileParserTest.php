@@ -40,6 +40,13 @@ class GpxFileParserTest extends ActivityFileParserTestCase
         );
     }
 
+    public function testParseMeasuresDistanceAcrossTrackpointsWithoutPosition(): void
+    {
+        $this->assertParsedFileMatchesSnapshot(
+            $this->parser->parse($this->rawFileFromFixture('activity-with-positionless-trackpoints.gpx'))
+        );
+    }
+
     public function testParseEmptyContentsThrows(): void
     {
         $rawActivityFile = RawActivityFile::from(Path::fromString('does-not-exist.gpx'), '');
@@ -93,6 +100,7 @@ class GpxFileParserTest extends ActivityFileParserTestCase
 
         $this->assertSame('Loop around the lake', $parsed->getActivity()->getName());
         $this->assertSame('Easy recovery spin, stopped for coffee halfway.', $parsed->getActivity()->getDescription());
+        $this->assertSame(10, $parsed->getActivity()->getDescent()?->toInt());
     }
 
     public function testParseFallsBackToStreamValuesWhenWorkoutSummaryIsImplausible(): void

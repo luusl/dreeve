@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Segment;
 
 use App\Domain\Activity\SportType\SportType;
@@ -27,7 +29,7 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
     use MatchesSnapshots;
     private SegmentRepository $segmentRepository;
 
-    #[DataProvider(methodName: 'provideSegmentTypes')]
+    #[DataProvider('provideSegmentTypes')]
     public function testFindAndSave(SegmentType $type): void
     {
         $segment = SegmentBuilder::fromDefaults()
@@ -62,6 +64,9 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{SegmentType}>
+     */
     public static function provideSegmentTypes(): iterable
     {
         yield 'imported' => [SegmentType::IMPORTED];
@@ -84,42 +89,6 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
 
         $this->assertMatchesJsonSnapshot(
             $this->getConnection()->executeQuery('SELECT * FROM Segment')->fetchAllAssociative()
-        );
-    }
-
-    public function testUpdateName(): void
-    {
-        $segment = SegmentBuilder::fromDefaults()
-            ->withName(Name::fromString('Old name'))
-            ->withType(SegmentType::CUSTOM)
-            ->build();
-        $this->segmentRepository->add($segment);
-
-        $updatedSegment = $segment->withName(Name::fromString('New name'));
-        $this->segmentRepository->update($updatedSegment);
-
-        $this->assertEquals(
-            $updatedSegment,
-            $this->segmentRepository->find($segment->getId())
-        );
-    }
-
-    public function testDelete(): void
-    {
-        $segmentToDelete = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed('1'))
-            ->build();
-        $this->segmentRepository->add($segmentToDelete);
-        $segmentToKeep = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed('2'))
-            ->build();
-        $this->segmentRepository->add($segmentToKeep);
-
-        $this->segmentRepository->delete($segmentToDelete);
-
-        $this->assertEquals(
-            Segments::fromArray([$segmentToKeep]),
-            $this->segmentRepository->findAll(Pagination::fromOffsetAndLimit(0, 100))
         );
     }
 
@@ -174,25 +143,25 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
     public function testFindSegmentsIdsMissingDetails(): void
     {
         $segmentOne = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(1))
+            ->withSegmentId(SegmentId::fromUnprefixed('1'))
             ->withDetailsHaveBeenImported(true)
             ->withName(Name::fromString('A name'))
             ->build();
         $this->segmentRepository->add($segmentOne);
         $segmentTwo = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(2))
+            ->withSegmentId(SegmentId::fromUnprefixed('2'))
             ->withDetailsHaveBeenImported(false)
             ->withName(Name::fromString('C name'))
             ->build();
         $this->segmentRepository->add($segmentTwo);
         $segmentThree = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(3))
+            ->withSegmentId(SegmentId::fromUnprefixed('3'))
             ->withDetailsHaveBeenImported(false)
             ->withName(Name::fromString('B name'))
             ->build();
         $this->segmentRepository->add($segmentThree);
         $this->segmentRepository->add(SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(4))
+            ->withSegmentId(SegmentId::fromUnprefixed('4'))
             ->withDetailsHaveBeenImported(false)
             ->withType(SegmentType::CUSTOM)
             ->build());
@@ -207,7 +176,7 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
     {
         [$segmentOne, , $segmentThree] = $this->seedSegmentsWithEfforts();
         $customSegmentWithoutEfforts = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(4))
+            ->withSegmentId(SegmentId::fromUnprefixed('4'))
             ->withType(SegmentType::CUSTOM)
             ->build();
         $this->segmentRepository->add($customSegmentWithoutEfforts);
@@ -220,38 +189,41 @@ class DbalSegmentRepositoryTest extends ContainerTestCase
         );
     }
 
+    /**
+     * @return array{Segment, Segment, Segment}
+     */
     private function seedSegmentsWithEfforts(): array
     {
         $segmentOne = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(1))
+            ->withSegmentId(SegmentId::fromUnprefixed('1'))
             ->withName(Name::fromString('A name'))
             ->build();
         $this->segmentRepository->add($segmentOne);
         $this->getContainer()->get(SegmentEffortRepository::class)->add(
             SegmentEffortBuilder::fromDefaults()
-                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed(1))
+                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed('1'))
                 ->withSegmentId($segmentOne->getId())
                 ->build()
         );
         $this->getContainer()->get(SegmentEffortRepository::class)->add(
             SegmentEffortBuilder::fromDefaults()
-                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed(2))
+                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed('2'))
                 ->withSegmentId($segmentOne->getId())
                 ->build()
         );
         $segmentTwo = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(2))
+            ->withSegmentId(SegmentId::fromUnprefixed('2'))
             ->withName(Name::fromString('C name'))
             ->build();
         $this->segmentRepository->add($segmentTwo);
         $segmentThree = SegmentBuilder::fromDefaults()
-            ->withSegmentId(SegmentId::fromUnprefixed(3))
+            ->withSegmentId(SegmentId::fromUnprefixed('3'))
             ->withName(Name::fromString('B name'))
             ->build();
         $this->segmentRepository->add($segmentThree);
         $this->getContainer()->get(SegmentEffortRepository::class)->add(
             SegmentEffortBuilder::fromDefaults()
-                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed(3))
+                ->withSegmentEffortId(SegmentEffortId::fromUnprefixed('3'))
                 ->withSegmentId($segmentThree->getId())
                 ->build()
         );

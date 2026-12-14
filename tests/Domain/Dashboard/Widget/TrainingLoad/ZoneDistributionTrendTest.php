@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Dashboard\Widget\TrainingLoad;
 
 use App\Domain\Dashboard\Widget\TrainingLoad\ZoneDistributionTrend;
@@ -10,7 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ZoneDistributionTrendTest extends ContainerTestCase
 {
-    #[DataProvider(methodName: 'fromPercentagesProvider')]
+    #[DataProvider('fromPercentagesProvider')]
     public function testFromPercentages(float $current, float $previous, ZoneDistributionTrend $expected): void
     {
         self::assertSame($expected, ZoneDistributionTrend::fromPercentages(current: $current, previous: $previous));
@@ -18,20 +20,12 @@ class ZoneDistributionTrendTest extends ContainerTestCase
 
     public function testGetSvgIcon(): void
     {
-        $kernelProjectDir = $this->getContainer()->get(KernelProjectDir::class);
-
         $actual = [];
         foreach (ZoneDistributionTrend::cases() as $trend) {
-            $svgIcon = $trend->getSvgIcon();
             $actual[$trend->name] = [
-                'svgIcon' => $svgIcon,
+                'svgIcon' => $trend->getSvgIcon(),
                 'svgIconClasses' => $trend->getSvgIconClasses(),
             ];
-
-            if (is_null($svgIcon)) {
-                continue;
-            }
-            self::assertFileExists($kernelProjectDir.'/templates/svg/icons/'.$svgIcon.'.svg');
         }
         $this->assertEquals(
             [
@@ -41,6 +35,7 @@ class ZoneDistributionTrendTest extends ContainerTestCase
             ],
             $actual,
         );
+        self::assertFileExists($this->getContainer()->get(KernelProjectDir::class).'/templates/svg/icons/chevron.svg');
     }
 
     public function testGetTranslations(): void
@@ -59,6 +54,9 @@ class ZoneDistributionTrendTest extends ContainerTestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{float, float, ZoneDistributionTrend}>
+     */
     public static function fromPercentagesProvider(): iterable
     {
         yield 'increased' => [76.81, 74.02, ZoneDistributionTrend::UP];

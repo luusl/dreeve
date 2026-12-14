@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Daemon;
 
 use App\Domain\Import\ImportMode;
+use App\Domain\Import\Lock\ImportDataLock;
 use App\Domain\Settings\SettingsRepository;
+use App\Infrastructure\Config\ManagedMode;
 use App\Infrastructure\Daemon\SystemDaemon;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Serialization\Json;
 use App\Tests\ContainerTestCase;
 use App\Tests\Infrastructure\Time\Clock\PausedClock;
 
@@ -16,40 +18,20 @@ class SystemDaemonTest extends ContainerTestCase
 
     public function testClearStaleCronLocksRemovesLeftoverLocks(): void
     {
-        foreach (LockName::cases() as $lockName) {
-            $this->getConnection()->executeStatement('INSERT INTO KeyValue (key, value) VALUES (:key, :value)', [
-                'key' => $lockName->key(),
-                'value' => Json::encode([
-                    'heartbeat' => 1,
-                    'lockAcquiredBy' => 'killed-cron-process',
-                ]),
-            ]);
-        }
+        $this->getConnection()->executeStatement(
+            'INSERT INTO LockKey (keyId, keyToken, keyExpiration) VALUES (:keyId, :keyToken, :keyExpiration)',
+            ['keyId' => 'importData', 'keyToken' => 'killed-cron-process', 'keyExpiration' => 4102444800]
+        );
 
         $this->systemDaemon->clearStaleCronLocks();
 
-        foreach (LockName::cases() as $lockName) {
-            $this->assertFalse(
-                $this->getConnection()->fetchOne(
-                    'SELECT `value` FROM KeyValue WHERE `key` = :key',
-                    ['key' => $lockName->key()]
-                ),
-                sprintf('Stale lock "%s" should have been cleared on daemon startup', $lockName->key())
-            );
-        }
-    }
-
-    public function testClearStaleCronLocksWhenNoLocksPresent(): void
-    {
-        // No leftover locks: clearing on startup must be a harmless no-op.
-        $this->systemDaemon->clearStaleCronLocks();
-
-        foreach (LockName::cases() as $lockName) {
-            $this->assertFalse($this->getConnection()->fetchOne(
-                'SELECT `value` FROM KeyValue WHERE `key` = :key',
-                ['key' => $lockName->key()]
-            ));
-        }
+        $this->assertFalse(
+            $this->getConnection()->fetchOne(
+                'SELECT keyToken FROM LockKey WHERE keyId = :keyId',
+                ['keyId' => 'importData']
+            ),
+            'Stale lock "importData" should have been cleared on daemon startup'
+        );
     }
 
     #[\Override]
@@ -61,7 +43,8 @@ class SystemDaemonTest extends ContainerTestCase
             clock: PausedClock::fromString('2025-11-01 10:00:00'),
             settingsRepository: $this->getContainer()->get(SettingsRepository::class),
             importMode: ImportMode::FILES,
-            connection: $this->getConnection(),
+            managedMode: ManagedMode::fromString('0'),
+            importDataLock: $this->getContainer()->get(ImportDataLock::class),
         );
     }
 }

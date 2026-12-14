@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Controller\Admin\Activity;
 
 use App\Domain\Activity\ActivityId;
@@ -10,6 +12,7 @@ use App\Domain\Activity\SportType\SportType;
 use App\Domain\Gear\GearId;
 use App\Domain\Gear\GearRepository;
 use App\Domain\Import\ImportMode;
+use App\Domain\Media\MediaItemId;
 use App\Infrastructure\ValueObject\Geography\Coordinate;
 use App\Infrastructure\ValueObject\Geography\Latitude;
 use App\Infrastructure\ValueObject\Geography\Longitude;
@@ -17,6 +20,7 @@ use App\Infrastructure\ValueObject\Time\SerializableDateTime;
 use App\Tests\Controller\Admin\AdminWebTestCase;
 use App\Tests\Domain\Activity\ActivityBuilder;
 use App\Tests\Domain\Gear\GearBuilder;
+use Symfony\Component\DomCrawler\Crawler;
 
 class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
 {
@@ -54,7 +58,7 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(3, $editLinks);
         $this->assertStringContainsString(
             '/admin/activities/'.ActivityId::fromUnprefixed('1').'/edit',
-            $editLinks->first()->attr('href')
+            (string) $editLinks->first()->attr('href')
         );
 
         $form = $crawler->filter('form[method="get"]');
@@ -63,11 +67,12 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(1, $form->filter('select[name="filters[gear]"]'));
         $this->assertCount(1, $form->filter('select[name="filters[device]"]'));
         $this->assertCount(1, $form->filter('select[name="filters[importSource]"]'));
+        $this->assertCount(1, $form->filter('select[name="filters[hasImages]"]'));
         $this->assertSame(
             ['peakPowerOutputs' => 'Peak power outputs', 'bestEfforts' => 'Best efforts'],
             array_combine(
-                $form->filter('select[name="filters[excludedFrom]"] option:not([value=""])')->each(fn ($option) => $option->attr('value')),
-                $form->filter('select[name="filters[excludedFrom]"] option:not([value=""])')->each(fn ($option) => $option->text()),
+                $form->filter('select[name="filters[excludedFrom]"] option:not([value=""])')->each(fn (Crawler $option): string => (string) $option->attr('value')),
+                $form->filter('select[name="filters[excludedFrom]"] option:not([value=""])')->each(fn (Crawler $option): string => $option->text()),
             ),
         );
         $this->assertCount(1, $form->filter('button[type="submit"]'));
@@ -94,7 +99,7 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(2, $detailLinks);
         $this->assertStringContainsString(
             '/activities/'.ActivityId::fromUnprefixed('1'),
-            $detailLinks->first()->attr('href')
+            (string) $detailLinks->first()->attr('href')
         );
         $this->assertSame('Activity 1', trim($detailLinks->first()->text()));
     }
@@ -135,7 +140,7 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(1, $rows->eq(0)->filter('form[data-dispatch-command="enrich-activity"] button[data-has-loading-state]'));
         $this->assertStringContainsString(
             'group-[.is-loading]:animate-spin',
-            $rows->eq(0)->filter('form[data-dispatch-command="enrich-activity"] svg')->attr('class')
+            (string) $rows->eq(0)->filter('form[data-dispatch-command="enrich-activity"] svg')->attr('class')
         );
         $this->assertSame(
             (string) ActivityId::fromUnprefixed('1'),
@@ -157,6 +162,27 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertCount(1, $crawler->filter('table.data-table tbody tr'));
         $this->assertSame('Run', $crawler->filter('select[name="filters[sportType]"] option[selected]')->attr('value'));
+        $this->assertCount(1, $crawler->filter('form[method="get"] a.btn--secondary'));
+    }
+
+    public function testFiltersTheTableOnHasImages(): void
+    {
+        $this->seedActivities(3);
+        static::getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
+            ActivityBuilder::fromDefaults()
+                ->withActivityId(ActivityId::fromUnprefixed('99'))
+                ->withMediaItemIds(MediaItemId::fromUnprefixed('1'))
+                ->withStartDateTime(SerializableDateTime::fromString('2026-07-01 08:00:00'))
+                ->build(),
+            [],
+        ));
+        $this->client->loginUser($this->adminUser());
+
+        $crawler = $this->client->request('GET', '/admin/activities?filters[hasImages]=true');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(1, $crawler->filter('table.data-table tbody tr'));
+        $this->assertSame('true', $crawler->filter('select[name="filters[hasImages]"] option[selected]')->attr('value'));
         $this->assertCount(1, $crawler->filter('form[method="get"] a.btn--secondary'));
     }
 
@@ -256,7 +282,7 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(3, $deleteLinks);
         $this->assertStringContainsString(
             '/admin/activities/'.ActivityId::fromUnprefixed('1').'/delete',
-            $deleteLinks->first()->attr('href')
+            (string) $deleteLinks->first()->attr('href')
         );
 
         $this->assertCount(1, $crawler->filter('table.data-table thead input[type="checkbox"][data-checkbox-toggle]'));
@@ -315,7 +341,7 @@ class ManageActivityOverviewRequestHandlerTest extends AdminWebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSame(
             ['Manual', 'Strava API'],
-            $crawler->filter('table.data-table tbody tr td:nth-child(5)')->each(fn ($cell) => trim($cell->text())),
+            $crawler->filter('table.data-table tbody tr td:nth-child(5)')->each(fn (Crawler $cell): string => trim($cell->text())),
         );
     }
 

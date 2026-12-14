@@ -7,6 +7,7 @@ namespace App\Tests\Domain\Settings\UpdateSettings;
 use App\Domain\Settings\SettingsGroup;
 use App\Domain\Settings\UpdateSettings\UpdateSettings;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
+use App\Infrastructure\Serialization\Input;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +21,7 @@ class UpdateSettingsTest extends TestCase
     {
         $this->expectExceptionObject(new CouldNotDeserializeCommand($expectedExceptionMessage));
 
-        UpdateSettings::fromPayload($payload);
+        UpdateSettings::fromPayload(Input::from($payload));
     }
 
     /**
@@ -82,14 +83,6 @@ class UpdateSettingsTest extends TestCase
             '"NotASportType" is not a valid sport type',
         ];
 
-        yield 'zwift data with a racing score above 1000' => [
-            [
-                'group' => 'zwift',
-                'data' => ['racingScore' => 1001],
-            ],
-            'ZwiftRacingScore must be a number between 0 and 1000',
-        ];
-
         yield 'maps data with an invalid polyline color' => [
             [
                 'group' => 'maps',
@@ -127,7 +120,7 @@ class UpdateSettingsTest extends TestCase
             ],
         ];
 
-        $command = UpdateSettings::fromPayload(['group' => 'maps', 'data' => $data]);
+        $command = UpdateSettings::fromPayload(Input::from(['group' => 'maps', 'data' => $data]));
 
         $this->assertSame(SettingsGroup::MAPS, $command->getGroup());
         $this->assertSame($data, $command->getData());

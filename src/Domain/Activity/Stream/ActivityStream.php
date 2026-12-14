@@ -6,6 +6,7 @@ use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\Math;
 use App\Domain\Integration\AI\SupportsAITooling;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -14,20 +15,20 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'ActivityStream_streamTypeIndex', columns: ['streamType'])]
 final readonly class ActivityStream implements SupportsAITooling
 {
-    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
     private int $dataSize; // @phpstan-ignore property.onlyWritten
 
     /**
      * @param array<int, mixed> $data
      */
     private function __construct(
-        #[ORM\Id, ORM\Column(type: 'string')]
+        #[ORM\Id, ORM\Column(type: Types::STRING)]
         private ActivityId $activityId,
-        #[ORM\Id, ORM\Column(type: 'string')]
+        #[ORM\Id, ORM\Column(type: Types::STRING)]
         private StreamType $streamType,
-        #[ORM\Column(type: 'datetime_immutable')]
+        #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         private SerializableDateTime $createdOn,
-        #[ORM\Column(type: 'blob', nullable: true)]
+        #[ORM\Column(type: Types::BLOB, nullable: true)]
         private array $data,
     ) {
         $this->dataSize = 0;
@@ -150,6 +151,11 @@ final readonly class ActivityStream implements SupportsAITooling
                 'minPower' => min($data),
                 'avgPower' => round(array_sum($data) / count($data)),
             ],
+            StreamType::CADENCE => [
+                'maxCadence' => max($data),
+                'minCadence' => min($data),
+                'avgCadence' => round(array_sum($data) / count($data)),
+            ],
             StreamType::VELOCITY => [
                 'maxMeterPerSecond' => max($data),
                 'minMeterPerSecond' => min($data),
@@ -158,10 +164,12 @@ final readonly class ActivityStream implements SupportsAITooling
             default => [],
         };
 
+        if ([] === $streamTypeSpecificStats) {
+            return [];
+        }
+
         return [
-            'activityId' => $this->getActivityId()->toUnprefixedString(),
             'streamType' => $this->getStreamType()->value,
-            'totalPoints' => count($data),
             ...$streamTypeSpecificStats,
         ];
     }

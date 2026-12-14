@@ -10,9 +10,11 @@ use App\Infrastructure\Cache\Cacheability;
 use App\Infrastructure\Cache\CacheableRenderer;
 use App\Infrastructure\Cache\Tag\CacheTags;
 use App\Infrastructure\Cache\Tag\RootCacheTag;
+use App\Infrastructure\Http\Response\CachePolicy;
 use App\Infrastructure\Serialization\Json;
 use App\Infrastructure\Twig\UrlTwigExtension;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -30,17 +32,24 @@ final readonly class HeatmapRoutesRequestHandler
     }
 
     #[Route(path: '/api/internal/heatmap/routes', name: 'heatmap_routes', methods: ['GET'])]
-    public function handle(): JsonResponse
+    public function handle(Request $request): JsonResponse
     {
         $render = $this->cacheableRenderer->render(
             cacheability: Cacheability::for(
                 cacheKey: 'heatmap.routes',
-                cacheTags: CacheTags::of(RootCacheTag::ACTIVITY_ROUTE),
+                cacheTags: CacheTags::of(RootCacheTag::ACTIVITIES),
             ),
             render: fn (): string => $this->renderFor(),
         );
 
-        return new JsonResponse($render->getContent() ?? '[]', headers: $render->getCacheHeaders(), json: true);
+        $response = CachePolicy::private()->revalidate()->applyTo(new JsonResponse(
+            $render->getContent() ?? '[]',
+            headers: $render->getCacheHeaders(),
+            json: true,
+        ));
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     private function renderFor(): string

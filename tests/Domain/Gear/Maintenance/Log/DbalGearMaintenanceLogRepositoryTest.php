@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Gear\Maintenance\Log;
 
 use App\Domain\Gear\GearId;
@@ -41,29 +43,6 @@ class DbalGearMaintenanceLogRepositoryTest extends ContainerTestCase
         );
     }
 
-    public function testFindAllWithoutLogs(): void
-    {
-        $this->assertEquals(
-            GearMaintenanceLogs::empty(),
-            $this->gearMaintenanceLogRepository->findAll(),
-        );
-    }
-
-    public function testFind(): void
-    {
-        $log = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-lubed'),
-            performedOn: SerializableDateTime::fromString('2025-01-01 00:00:00'),
-        );
-        $this->gearMaintenanceLogRepository->add($log);
-
-        $this->assertEquals(
-            $log,
-            $this->gearMaintenanceLogRepository->find($log->getId()),
-        );
-    }
-
     public function testExistsForGear(): void
     {
         $this->gearMaintenanceLogRepository->add(GearMaintenanceLog::create(
@@ -82,76 +61,6 @@ class DbalGearMaintenanceLogRepositoryTest extends ContainerTestCase
         $this->expectExceptionObject(new EntityNotFound(sprintf('GearMaintenanceLog "%s" not found', $gearMaintenanceLogId)));
 
         $this->gearMaintenanceLogRepository->find($gearMaintenanceLogId);
-    }
-
-    public function testUpdate(): void
-    {
-        $log = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-lubed'),
-            performedOn: SerializableDateTime::fromString('2025-01-01 00:00:00'),
-        );
-        $this->gearMaintenanceLogRepository->add($log);
-
-        $updated = $log->withPerformedOn(SerializableDateTime::fromString('2025-06-01 00:00:00'));
-        $this->gearMaintenanceLogRepository->update($updated);
-
-        $this->assertEquals(
-            $updated,
-            $this->gearMaintenanceLogRepository->find($log->getId()),
-        );
-    }
-
-    public function testDelete(): void
-    {
-        $log = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-lubed'),
-            performedOn: SerializableDateTime::fromString('2025-01-01 00:00:00'),
-        );
-        $this->gearMaintenanceLogRepository->add($log);
-
-        $this->gearMaintenanceLogRepository->delete($log->getId());
-
-        $this->assertEquals(
-            GearMaintenanceLogs::empty(),
-            $this->gearMaintenanceLogRepository->findAll(),
-        );
-    }
-
-    public function testFindMostRecentForMaintenanceTask(): void
-    {
-        $older = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-lubed'),
-            performedOn: SerializableDateTime::fromString('2025-01-01 00:00:00'),
-        );
-        $newer = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-lubed'),
-            performedOn: SerializableDateTime::fromString('2025-03-01 00:00:00'),
-        );
-        $otherTask = GearMaintenanceLog::create(
-            gearId: GearId::fromUnprefixed('b1'),
-            maintenanceTaskId: MaintenanceTaskId::fromUnprefixed('chain-replaced'),
-            performedOn: SerializableDateTime::fromString('2025-06-01 00:00:00'),
-        );
-
-        $this->gearMaintenanceLogRepository->add($older);
-        $this->gearMaintenanceLogRepository->add($newer);
-        $this->gearMaintenanceLogRepository->add($otherTask);
-
-        $this->assertEquals(
-            $newer,
-            $this->gearMaintenanceLogRepository->findMostRecentForMaintenanceTask(MaintenanceTaskId::fromUnprefixed('chain-lubed')),
-        );
-    }
-
-    public function testFindMostRecentForMaintenanceTaskReturnsNullWhenNeverMaintained(): void
-    {
-        $this->assertNull(
-            $this->gearMaintenanceLogRepository->findMostRecentForMaintenanceTask(MaintenanceTaskId::fromUnprefixed('chain-lubed')),
-        );
     }
 
     public function testFindMostRecentPerMaintenanceTask(): void

@@ -16,11 +16,12 @@ final class CachingSettingsRepository implements SettingsRepository, ResetInterf
     private ?MapsSettings $mapsSettings = null;
     private ?ImportSettings $importSettings = null;
     private ?MetricsSettings $metricsSettings = null;
-    private ?ZwiftSettings $zwiftSettings = null;
-    private ?IntegrationsSettings $integrationsSettings = null;
+    private ?AISettings $aiSettings = null;
+    private ?NotificationSettings $notificationSettings = null;
     private ?DaemonSettings $daemonSettings = null;
     private ?SecuritySettings $securitySettings = null;
     private ?AthleteWeightSettings $athleteWeightSettings = null;
+    private ?AthleteFtpSettings $athleteFtpSettings = null;
 
     public function __construct(
         #[Autowire(service: DbalSettingsRepository::class)]
@@ -60,11 +61,12 @@ final class CachingSettingsRepository implements SettingsRepository, ResetInterf
         $this->mapsSettings = null;
         $this->importSettings = null;
         $this->metricsSettings = null;
-        $this->zwiftSettings = null;
-        $this->integrationsSettings = null;
+        $this->aiSettings = null;
+        $this->notificationSettings = null;
         $this->daemonSettings = null;
         $this->securitySettings = null;
         $this->athleteWeightSettings = null;
+        $this->athleteFtpSettings = null;
     }
 
     public function general(): GeneralSettings
@@ -92,14 +94,14 @@ final class CachingSettingsRepository implements SettingsRepository, ResetInterf
         return $this->metricsSettings ??= $this->settingsRepository->metrics();
     }
 
-    public function zwift(): ZwiftSettings
+    public function ai(): AISettings
     {
-        return $this->zwiftSettings ??= $this->settingsRepository->zwift();
+        return $this->aiSettings ??= $this->settingsRepository->ai();
     }
 
-    public function integrations(): IntegrationsSettings
+    public function notifications(): NotificationSettings
     {
-        return $this->integrationsSettings ??= $this->settingsRepository->integrations();
+        return $this->notificationSettings ??= $this->settingsRepository->notifications();
     }
 
     public function daemon(): DaemonSettings
@@ -115,5 +117,10 @@ final class CachingSettingsRepository implements SettingsRepository, ResetInterf
     public function athleteWeight(): AthleteWeightSettings
     {
         return $this->athleteWeightSettings ??= $this->settingsRepository->athleteWeight();
+    }
+
+    public function athleteFtp(): AthleteFtpSettings
+    {
+        return $this->athleteFtpSettings ??= $this->settingsRepository->athleteFtp();
     }
 }

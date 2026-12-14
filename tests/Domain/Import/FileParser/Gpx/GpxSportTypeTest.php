@@ -12,11 +12,14 @@ use PHPUnit\Framework\TestCase;
 class GpxSportTypeTest extends TestCase
 {
     #[DataProvider('provideSportMappings')]
-    public function testResolve(string $gpxType, SportType $expectedSportType): void
+    public function testToSportType(string $gpxType, SportType $expectedSportType): void
     {
-        $this->assertSame($expectedSportType, GpxSportType::resolve($gpxType));
+        $this->assertSame($expectedSportType, GpxSportType::fromString($gpxType)->toSportType());
     }
 
+    /**
+     * @return array<string, array{string, SportType}>
+     */
     public static function provideSportMappings(): array
     {
         return [

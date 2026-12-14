@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Page\Dashboard;
 
 use App\Application\Navigation\NavigationSection;
+use App\Application\PageMetadata\PageMetadata;
 use App\Application\PageRenderer;
 use App\Domain\Activity\ActivityType;
 use App\Domain\Activity\ActivityTypeRepository;
@@ -19,13 +20,14 @@ use App\Infrastructure\Cache\Context\CacheContexts;
 use App\Infrastructure\Cache\Tag\CacheTags;
 use App\Infrastructure\Cache\Tag\RootCacheTag;
 use App\Infrastructure\CQRS\Query\Bus\QueryBus;
-use App\Infrastructure\Http\HtmlResponse;
+use App\Infrastructure\Http\Response\HtmlResponse;
 use App\Infrastructure\Serialization\Json;
 use App\Infrastructure\Time\Clock\Clock;
 use App\Infrastructure\ValueObject\Time\DateRange;
 use App\Infrastructure\ValueObject\Time\Years;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -51,19 +53,23 @@ final readonly class PowerOutputRequestHandler
                 cacheKey: 'dashboard.power-output',
                 cacheTags: CacheTags::of(RootCacheTag::ACTIVITIES, RootCacheTag::SETTINGS_ATHLETE_WEIGHT),
                 cacheContexts: CacheContexts::of(AuthenticatedCacheContext::class),
-                ttlInSeconds: $this->clock->getCurrentDateTimeImmutable()->getSecondsUntilMidnight(),
+                ttl: $this->clock->now()->getDurationUntilMidnight(),
             ),
             render: fn (): ?string => $this->renderFor(),
             navigationSection: NavigationSection::DASHBOARD,
+            metadata: new PageMetadata(
+                title: new TranslatableMessage('Peak power outputs'),
+            ),
         );
     }
 
     private function renderFor(): ?string
     {
-        $now = $this->clock->getCurrentDateTimeImmutable();
+        $now = $this->clock->now();
 
-        $allYears = null;
         $allTimeLabel = $this->translator->trans('All time');
+        /** @var array<string, DateRange> $dateRanges */
+        $dateRanges = [];
         /** @var array<string, BestPowerOutputs> $bestPowerOutputsPerActivityType */
         $bestPowerOutputsPerActivityType = [];
         /** @var array<string, string> $powerOutputChartsPerActivityType */
@@ -74,39 +80,35 @@ final readonly class PowerOutputRequestHandler
             if (!$activityType->supportsPowerData()) {
                 continue; // @codeCoverageIgnore
             }
-            $sportTypes = SportTypes::thatSupportPeakPowerOutputs($activityType);
-            $bestAllTimePowerOutputs = $this->activityPowerRepository->findBestForSportTypes($sportTypes);
 
-            if ($bestAllTimePowerOutputs->isEmpty()) {
+            if ([] === $dateRanges) {
+                $firstActivityStartDate = $this->queryBus->ask(new FindFirstActivityStartDate())->getStartDate();
+                $dateRanges[$allTimeLabel] = DateRange::fromDates(
+                    from: $firstActivityStartDate,
+                    till: $now,
+                );
+                foreach ([45, 90] as $numberOfDays) {
+                    $dateRanges[$this->translator->trans('Last {numberOfDays} days', ['{numberOfDays}' => $numberOfDays])] = DateRange::lastXDays($now, $numberOfDays);
+                }
+                foreach (Years::create(startDate: $firstActivityStartDate, endDate: $now)->reverse() as $year) {
+                    $dateRanges[(string) $year] = $year->getRange();
+                }
+            }
+
+            $powerOutputsPerDateRange = $this->activityPowerRepository->findBestForSportTypesPerDateRange(
+                sportTypes: SportTypes::thatSupportPeakPowerOutputs($activityType),
+                dateRanges: $dateRanges,
+            );
+
+            if ($powerOutputsPerDateRange[$allTimeLabel]->isEmpty()) {
                 continue;
             }
 
-            $allYears ??= Years::create(
-                startDate: $this->queryBus->ask(new FindFirstActivityStartDate())->getStartDate(),
-                endDate: $now
-            );
-
             $bestPowerOutputs = BestPowerOutputs::empty();
-            $bestPowerOutputs->add(
-                description: $allTimeLabel,
-                powerOutputs: $bestAllTimePowerOutputs,
-            );
-            foreach ([45, 90] as $numberOfDays) {
+            foreach ($powerOutputsPerDateRange as $description => $powerOutputs) {
                 $bestPowerOutputs->add(
-                    description: $this->translator->trans('Last {numberOfDays} days', ['{numberOfDays}' => $numberOfDays]),
-                    powerOutputs: $this->activityPowerRepository->findBestForSportTypesInDateRange(
-                        sportTypes: $sportTypes,
-                        dateRange: DateRange::lastXDays($now, $numberOfDays)
-                    )
-                );
-            }
-            foreach ($allYears->reverse() as $year) {
-                $bestPowerOutputs->add(
-                    description: (string) $year,
-                    powerOutputs: $this->activityPowerRepository->findBestForSportTypesInDateRange(
-                        sportTypes: $sportTypes,
-                        dateRange: $year->getRange(),
-                    )
+                    description: (string) $description,
+                    powerOutputs: $powerOutputs,
                 );
             }
 
@@ -119,7 +121,7 @@ final readonly class PowerOutputRequestHandler
             );
         }
 
-        if (empty($bestPowerOutputsPerActivityType)) {
+        if ([] === $bestPowerOutputsPerActivityType) {
             return null;
         }
 

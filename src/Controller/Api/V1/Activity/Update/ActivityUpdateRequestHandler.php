@@ -6,7 +6,6 @@ namespace App\Controller\Api\V1\Activity\Update;
 
 use App\Application\AppUrl;
 use App\Controller\Api\V1\Activity\ActivityResponse;
-use App\Domain\Activity\ActivityExclusion;
 use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\ActivityRepository;
 use App\Domain\Activity\Stream\ActivityStreamRepository;
@@ -15,11 +14,13 @@ use App\Domain\Activity\UpdateActivity\UpdateActivity;
 use App\Domain\Gear\GearId;
 use App\Domain\Gear\GearRepository;
 use App\Domain\Import\ImportMode;
+use App\Domain\Media\MediaItemRepository;
 use App\Infrastructure\CQRS\Command\Bus\CommandBus;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\Exception\EntityNotFound;
 use App\Infrastructure\Http\Api\ApiErrorCode;
 use App\Infrastructure\Http\Api\ApiErrorResponse;
+use App\Infrastructure\Serialization\Input;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -36,6 +37,7 @@ final readonly class ActivityUpdateRequestHandler
         private GearRepository $gearRepository,
         private CommandBus $commandBus,
         private ImportMode $importMode,
+        private MediaItemRepository $mediaItemRepository,
         private AppUrl $appUrl,
     ) {
     }
@@ -53,7 +55,7 @@ final readonly class ActivityUpdateRequestHandler
 
         try {
             $activity = $this->activityRepository->find(ActivityId::fromString($activityId));
-        } catch (EntityNotFound|\InvalidArgumentException) {
+        } catch (\InvalidArgumentException) {
             throw new NotFoundHttpException(sprintf('Activity "%s" not found', $activityId));
         }
 
@@ -73,7 +75,7 @@ final readonly class ActivityUpdateRequestHandler
         }
 
         try {
-            $command = UpdateActivity::fromPayload([
+            $command = UpdateActivity::fromPayload(Input::from([
                 'activityId' => (string) $activity->getId(),
                 'name' => $activity->getOriginalName(),
                 'sportType' => $activity->getSportType()->value,
@@ -84,20 +86,21 @@ final readonly class ActivityUpdateRequestHandler
                 'calories' => $activity->getCalories(),
                 'isCommute' => $activity->isCommute(),
                 'isGroupActivity' => $activity->isGroupActivity(),
-                'excludedFrom' => array_fill_keys($activity->getExcludedFrom()->map(
-                    static fn (ActivityExclusion $exclusion): string => $exclusion->value
-                ), true),
+                'excludedFrom' => array_fill_keys($activity->getExcludedFrom()->toValues(), true),
                 ...$fields,
-            ]);
+            ]));
         } catch (CouldNotDeserializeCommand $e) {
             throw new BadRequestHttpException($e->getMessage());
         }
 
         $this->commandBus->dispatch($command);
 
+        $updatedActivity = $this->activityRepository->find($activity->getId());
+
         return ActivityResponse::detail(
-            activity: $this->activityRepository->find($activity->getId()),
+            activity: $updatedActivity,
             hasGpx: $this->activityStreamRepository->hasOneForActivityAndStreamType($activity->getId(), StreamType::LAT_LNG),
+            mediaItems: $this->mediaItemRepository->findByIds($updatedActivity->getMediaItemIds()),
             appUrl: $this->appUrl,
         );
     }

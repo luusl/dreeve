@@ -45,8 +45,13 @@ export default defineConfig({
 					customSets: [
 						{
 							label: 'Getting started',
-							description: 'installing, updating and migrating a Dreeve instance',
+							description: 'installing a Dreeve instance and migrating from v4',
 							paths: ['getting-started/**'],
+						},
+						{
+							label: 'Maintenance',
+							description: 'updating and backing up a Dreeve instance',
+							paths: ['maintenance/**'],
 						},
 						{
 							label: 'Importing activities',
@@ -55,7 +60,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Connectors',
-							description: 'automatically getting activities from Garmin, Polar, Wahoo, Hammerhead, Zepp, Apple Health, Google Health, MyWhoosh and iGPSPORT into Dreeve',
+							description: 'automatically getting activities from watches, bike computers, health apps and training platforms into Dreeve',
 							paths: ['connectors/**'],
 						},
 						{
@@ -103,8 +108,14 @@ export default defineConfig({
 										{ slug: 'getting-started/prerequisites', label: 'Prerequisites' },
 										{ slug: 'getting-started/installation', label: 'Installation' },
 										{ slug: 'getting-started/installation-on-k8s', label: 'Installation on Kubernetes' },
-										{ slug: 'getting-started/updates', label: 'Updates' },
 										{ slug: 'getting-started/migrating-from-v4', label: 'Migrating from v4 to v5' },
+									],
+								},
+								{
+									label: 'Maintenance',
+									items: [
+										{ slug: 'maintenance/updates', label: 'Updates' },
+										{ slug: 'maintenance/backup-and-restore', label: 'Backup & restore' },
 									],
 								},
 								{
@@ -120,15 +131,18 @@ export default defineConfig({
 								{
 									label: 'Connectors',
 									items: [
-										{ slug: 'connectors/garmin-connect', label: 'Garmin Connect' },
-										{ slug: 'connectors/polar-flow-connector', label: 'Polar Flow Connector' },
-										{ slug: 'connectors/wahoo-connector', label: 'Wahoo Connector' },
-										{ slug: 'connectors/hammerhead-connector', label: 'Hammerhead Connector' },
-										{ slug: 'connectors/zepp-connector', label: 'Zepp Connector' },
+										{ slug: 'connectors/overview', label: 'Overview' },
+										{ slug: 'connectors/coros-connector', label: 'COROS' },
+										{ slug: 'connectors/garmin-connect', label: 'Garmin' },
+										{ slug: 'connectors/hammerhead-connector', label: 'Hammerhead' },
+										{ slug: 'connectors/intervals-icu-connector', label: 'Intervals.icu' },
+										{ slug: 'connectors/polar-flow-connector', label: 'Polar' },
+										{ slug: 'connectors/wahoo-connector', label: 'Wahoo' },
+										{ slug: 'connectors/zepp-connector', label: 'Zepp' },
 										{ slug: 'connectors/apple-health', label: 'Apple Health', badge: { text: 'Community', variant: 'note' } },
-										{ slug: 'connectors/google-health-sync', label: 'Google Health Sync', badge: { text: 'Community', variant: 'note' } },
-										{ slug: 'connectors/mywhoosh-sync', label: 'MyWhoosh Sync', badge: { text: 'Community', variant: 'note' } },
-										{ slug: 'connectors/igpsport-sync', label: 'iGPSPORT Sync', badge: { text: 'Community', variant: 'note' } },
+										{ slug: 'connectors/google-health-sync', label: 'Google Health', badge: { text: 'Community', variant: 'note' } },
+										{ slug: 'connectors/igpsport-sync', label: 'iGPSPORT', badge: { text: 'Community', variant: 'note' } },
+										{ slug: 'connectors/mywhoosh-sync', label: 'MyWhoosh', badge: { text: 'Community', variant: 'note' } },
 									],
 								},
 								{

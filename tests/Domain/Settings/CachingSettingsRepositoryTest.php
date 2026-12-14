@@ -4,25 +4,29 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\Settings;
 
+use App\Domain\Settings\AISettings;
 use App\Domain\Settings\AppearanceSettings;
+use App\Domain\Settings\AthleteFtpSettings;
 use App\Domain\Settings\AthleteHasNotBeenConfigured;
 use App\Domain\Settings\AthleteWeightSettings;
 use App\Domain\Settings\CachingSettingsRepository;
 use App\Domain\Settings\DaemonSettings;
 use App\Domain\Settings\GeneralSettings;
 use App\Domain\Settings\ImportSettings;
-use App\Domain\Settings\IntegrationsSettings;
 use App\Domain\Settings\MapsSettings;
 use App\Domain\Settings\MetricsSettings;
+use App\Domain\Settings\NotificationSettings;
 use App\Domain\Settings\SettingsGroup;
 use App\Domain\Settings\SettingsName;
 use App\Domain\Settings\SettingsRepository;
-use App\Domain\Settings\ZwiftSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class CachingSettingsRepositoryTest extends TestCase
 {
+    /**
+     * @param non-empty-string $method
+     */
     #[DataProvider('cachedAccessorProvider')]
     public function testAccessorIsReadFromInnerOnlyOnce(string $method, object $value, callable $act): void
     {
@@ -36,17 +40,21 @@ class CachingSettingsRepositoryTest extends TestCase
         $this->assertSame($act($repository), $act($repository));
     }
 
+    /**
+     * @return iterable<string, array{non-empty-string, object, callable}>
+     */
     public static function cachedAccessorProvider(): iterable
     {
-        yield 'general' => ['general', GeneralSettings::fromArray(['birthday' => '1989-08-14', 'firstName' => 'Robin', 'lastName' => 'Ingelbrecht', 'maxHeartRateFormula' => 'fox']), fn (SettingsRepository $r) => $r->general()];
-        yield 'appearance' => ['appearance', AppearanceSettings::fromArray(null), fn (SettingsRepository $r) => $r->appearance()];
-        yield 'maps' => ['maps', MapsSettings::fromArray(null), fn (SettingsRepository $r) => $r->maps()];
-        yield 'import' => ['import', ImportSettings::fromArray(null), fn (SettingsRepository $r) => $r->import()];
-        yield 'metrics' => ['metrics', MetricsSettings::fromArray(null), fn (SettingsRepository $r) => $r->metrics()];
-        yield 'zwift' => ['zwift', ZwiftSettings::fromArray(null), fn (SettingsRepository $r) => $r->zwift()];
-        yield 'integrations' => ['integrations', IntegrationsSettings::fromArray(null), fn (SettingsRepository $r) => $r->integrations()];
-        yield 'daemon' => ['daemon', DaemonSettings::fromArray(null), fn (SettingsRepository $r) => $r->daemon()];
-        yield 'athleteWeight' => ['athleteWeight', AthleteWeightSettings::fromArray(null), fn (SettingsRepository $r) => $r->athleteWeight()];
+        yield 'general' => ['general', GeneralSettings::fromArray(['birthday' => '1989-08-14', 'firstName' => 'Robin', 'lastName' => 'Ingelbrecht', 'maxHeartRateFormula' => 'fox']), fn (SettingsRepository $r): GeneralSettings => $r->general()];
+        yield 'appearance' => ['appearance', AppearanceSettings::fromArray(null), fn (SettingsRepository $r): AppearanceSettings => $r->appearance()];
+        yield 'maps' => ['maps', MapsSettings::fromArray(null), fn (SettingsRepository $r): MapsSettings => $r->maps()];
+        yield 'import' => ['import', ImportSettings::fromArray(null), fn (SettingsRepository $r): ImportSettings => $r->import()];
+        yield 'metrics' => ['metrics', MetricsSettings::fromArray(null), fn (SettingsRepository $r): MetricsSettings => $r->metrics()];
+        yield 'ai' => ['ai', AISettings::fromArray(null), fn (SettingsRepository $r): AISettings => $r->ai()];
+        yield 'notifications' => ['notifications', NotificationSettings::fromArray(null), fn (SettingsRepository $r): NotificationSettings => $r->notifications()];
+        yield 'daemon' => ['daemon', DaemonSettings::fromArray(null), fn (SettingsRepository $r): DaemonSettings => $r->daemon()];
+        yield 'athleteWeight' => ['athleteWeight', AthleteWeightSettings::fromArray(null), fn (SettingsRepository $r): AthleteWeightSettings => $r->athleteWeight()];
+        yield 'athleteFtp' => ['athleteFtp', AthleteFtpSettings::fromArray(null), fn (SettingsRepository $r): AthleteFtpSettings => $r->athleteFtp()];
     }
 
     public function testFindGroupIsReadFromInnerOncePerGroup(): void
@@ -60,8 +68,8 @@ class CachingSettingsRepositoryTest extends TestCase
 
         $this->assertSame(['group' => 'general'], $repository->findGroup(SettingsGroup::GENERAL));
         $this->assertSame(['group' => 'general'], $repository->findGroup(SettingsGroup::GENERAL));
-        $this->assertSame(['group' => 'zwift'], $repository->findGroup(SettingsGroup::ZWIFT));
-        $this->assertSame(['group' => 'zwift'], $repository->findGroup(SettingsGroup::ZWIFT));
+        $this->assertSame(['group' => 'maps'], $repository->findGroup(SettingsGroup::MAPS));
+        $this->assertSame(['group' => 'maps'], $repository->findGroup(SettingsGroup::MAPS));
     }
 
     public function testFindReadsASingleSettingFromTheCachedGroup(): void

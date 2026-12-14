@@ -8,6 +8,7 @@ use App\Domain\Gear\GearId;
 use App\Domain\Gear\GearIds;
 use App\Domain\Gear\Maintenance\CreateGearMaintenanceComponent\CreateGearMaintenanceComponent;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
+use App\Infrastructure\Serialization\Input;
 use Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -16,7 +17,7 @@ class CreateGearMaintenanceComponentTest extends TestCase
 {
     public function testFromPayload(): void
     {
-        $command = CreateGearMaintenanceComponent::fromPayload([
+        $command = CreateGearMaintenanceComponent::fromPayload(Input::from([
             'label' => '  Chain  ',
             'installations' => [['parent' => 'gear:gear-b1'], ['parent' => 'gear:gear-g2']],
             'purchasePriceAmount' => '123.45',
@@ -25,10 +26,10 @@ class CreateGearMaintenanceComponentTest extends TestCase
                 ['label' => 'Lube', 'interval' => ['value' => 500, 'unit' => 'km']],
                 ['label' => 'Replace', 'interval' => ['value' => 1000, 'unit' => 'km']],
             ],
-        ]);
+        ]));
 
         $this->assertSame('Chain', (string) $command->getLabel());
-        $this->assertNull($command->getNewImage());
+        $this->assertNull($command->getNewMediaItem());
         $this->assertEquals(Money::EUR(12345), $command->getPurchasePrice());
         $this->assertEquals(
             GearIds::fromArray([GearId::fromUnprefixed('b1'), GearId::fromUnprefixed('g2')]),
@@ -40,33 +41,15 @@ class CreateGearMaintenanceComponentTest extends TestCase
 
     public function testFromPayloadWhenRetired(): void
     {
-        $command = CreateGearMaintenanceComponent::fromPayload([
+        $command = CreateGearMaintenanceComponent::fromPayload(Input::from([
             'label' => 'Chain',
             'isRetired' => 'true',
             'maintenanceTasks' => [
                 ['label' => 'Lube', 'interval' => ['value' => 500, 'unit' => 'km']],
             ],
-        ]);
+        ]));
 
         $this->assertTrue($command->isRetired());
-    }
-
-    public function testFromPayloadWithNewImage(): void
-    {
-        $command = CreateGearMaintenanceComponent::fromPayload([
-            'label' => 'Chain',
-            'installations' => [['parent' => 'gear:gear-b1']],
-            'localImagePath' => json_encode([
-                ['status' => 'new', 'filename' => 'chain.png', 'content' => base64_encode('image-content')],
-            ]),
-            'maintenanceTasks' => [
-                ['label' => 'Lube', 'interval' => ['value' => 500, 'unit' => 'km']],
-            ],
-        ]);
-
-        $this->assertNotNull($command->getNewImage());
-        $this->assertSame('chain.png', (string) $command->getNewImage()->getFilename());
-        $this->assertSame('image-content', $command->getNewImage()->getContent());
     }
 
     /**
@@ -77,7 +60,7 @@ class CreateGearMaintenanceComponentTest extends TestCase
     {
         $this->expectExceptionObject(CouldNotDeserializeCommand::invalidPayload($expectedExceptionMessage));
 
-        CreateGearMaintenanceComponent::fromPayload($payload);
+        CreateGearMaintenanceComponent::fromPayload(Input::from($payload));
     }
 
     /**
@@ -89,7 +72,7 @@ class CreateGearMaintenanceComponentTest extends TestCase
             [
                 'label' => 'Chain',
                 'installations' => [['parent' => 'gear:gear-b1']],
-                'localImagePath' => json_encode([
+                'mediaItem' => json_encode([
                     ['status' => 'new', 'filename' => 'chain.gif', 'content' => base64_encode('image-content')],
                 ]),
                 'maintenanceTasks' => [

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Twig;
 
 use App\Infrastructure\Twig\StringTwigExtension;
@@ -19,6 +21,21 @@ class StringTwigExtensionTest extends TestCase
         $this->assertEquals(
             't...',
             $extension->doEllipses('tester', 4)
+        );
+
+        $this->assertEquals(
+            'Réunion',
+            $extension->doEllipses('Réunion', 7)
+        );
+
+        $this->assertEquals(
+            'ab👨‍👩‍👧...',
+            $extension->doEllipses('ab👨‍👩‍👧cdefgh', 6)
+        );
+
+        $this->assertEquals(
+            'Tour de...',
+            $extension->doEllipses('Tour de France', 11)
         );
     }
 

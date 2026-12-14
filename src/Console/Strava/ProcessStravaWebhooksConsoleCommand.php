@@ -9,16 +9,14 @@ use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\ActivityIds;
 use App\Domain\Activity\ActivityRepository;
 use App\Domain\Import\ImportMode;
+use App\Domain\Import\Lock\ImportDataLock;
+use App\Domain\Import\Lock\ImportDataLockIsAlreadyAcquired;
 use App\Domain\Strava\RateLimit\StravaRateLimitHasBeenReached;
 use App\Domain\Strava\Strava;
+use App\Domain\Strava\StravaApiRequestFailed;
 use App\Domain\Strava\Webhook\WebhookAspectType;
 use App\Domain\Strava\Webhook\WebhookEventRepository;
-use App\Infrastructure\DependencyInjection\Mutex\WithMutex;
 use App\Infrastructure\Doctrine\Migrations\RequiresUpToDateDatabaseSchema;
-use App\Infrastructure\Mutex\LockIsAlreadyAcquired;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Mutex\Mutex;
-use GuzzleHttp\Exception\RequestException;
 use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Application;
@@ -28,7 +26,6 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[WithMutex(lockName: LockName::IMPORT_DATA)]
 #[WithMonologChannel('webhooks')]
 #[RequiresUpToDateDatabaseSchema]
 #[AsCommand(name: ProcessStravaWebhooksConsoleCommand::NAME, description: 'Process webhooks', aliases: ['app:cron:process-webhooks'])]
@@ -39,7 +36,7 @@ final class ProcessStravaWebhooksConsoleCommand extends Command
     public function __construct(
         private readonly WebhookEventRepository $webhookEventRepository,
         private readonly ActivityRepository $activityRepository,
-        private readonly Mutex $mutex,
+        private readonly ImportDataLock $importDataLock,
         private readonly ImportMode $importMode,
         private readonly Strava $strava,
         private readonly LoggerInterface $logger,
@@ -54,9 +51,9 @@ final class ProcessStravaWebhooksConsoleCommand extends Command
         }
 
         try {
-            $this->mutex->acquireLock('runStravaImportAndBuildApp');
-            $this->mutex->releaseLock();
-        } catch (LockIsAlreadyAcquired) {
+            $this->importDataLock->acquire();
+            $this->importDataLock->release();
+        } catch (ImportDataLockIsAlreadyAcquired) {
             // Another process is importing data, postpone import.
             $output->writeln('<comment>Postponing Strava import, another process is importing data.</comment>');
 
@@ -87,8 +84,8 @@ final class ProcessStravaWebhooksConsoleCommand extends Command
 
             try {
                 $this->strava->getActivity($activityId);
-            } catch (RequestException $exception) {
-                if (404 === $exception->getResponse()?->getStatusCode()) {
+            } catch (StravaApiRequestFailed $exception) {
+                if (404 === $exception->getStatusCode()) {
                     $activityIdsToDelete->add($activityId);
                 }
                 continue;

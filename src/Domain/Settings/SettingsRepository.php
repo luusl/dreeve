@@ -30,13 +30,15 @@ interface SettingsRepository
 
     public function metrics(): MetricsSettings;
 
-    public function zwift(): ZwiftSettings;
+    public function ai(): AISettings;
 
-    public function integrations(): IntegrationsSettings;
+    public function notifications(): NotificationSettings;
 
     public function daemon(): DaemonSettings;
 
     public function security(): SecuritySettings;
 
     public function athleteWeight(): AthleteWeightSettings;
+
+    public function athleteFtp(): AthleteFtpSettings;
 }

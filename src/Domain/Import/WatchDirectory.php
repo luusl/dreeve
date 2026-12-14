@@ -9,6 +9,7 @@ use App\Infrastructure\ValueObject\String\Path;
 use League\Flysystem\DirectoryListing;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class WatchDirectory
 {
@@ -17,6 +18,7 @@ final readonly class WatchDirectory
 
     public function __construct(
         private KernelProjectDir $projectDir,
+        #[Target('default.storage')]
         private FilesystemOperator $defaultStorage,
     ) {
     }
@@ -35,19 +37,25 @@ final readonly class WatchDirectory
         return false;
     }
 
+    /**
+     * @return DirectoryListing<StorageAttributes>
+     */
     public function listFilesThatCanBeProcessed(): DirectoryListing
     {
         return $this->listFiles()
             ->filter(fn (StorageAttributes $file): bool => SupportedFileExtension::tryFrom(
                 Path::fromString($file->path())->getExtension()
-            ) instanceof SupportedFileExtension)
-            ->sortByPath();
+            ) instanceof SupportedFileExtension);
     }
 
+    /**
+     * @return DirectoryListing<StorageAttributes>
+     */
     public function listFiles(): DirectoryListing
     {
         return $this->defaultStorage->listContents(self::FOLDER_NAME, false)
-            ->filter(fn (StorageAttributes $attributes): bool => $attributes->isFile());
+            ->filter(fn (StorageAttributes $attributes): bool => $attributes->isFile())
+            ->sortByPath();
     }
 
     public function readFile(Path $filePath): string

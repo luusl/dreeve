@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Console\Strava;
 
 use App\Application\AppStatusChecker;
@@ -11,17 +13,15 @@ use App\Domain\Activity\ActivityIdRepository;
 use App\Domain\Activity\ActivityRepository;
 use App\Domain\Activity\ActivityWithRawData;
 use App\Domain\Import\ImportMode;
+use App\Domain\Import\Lock\ImportDataLock;
 use App\Domain\Strava\Strava;
 use App\Domain\Strava\Webhook\WebhookAspectType;
 use App\Domain\Strava\Webhook\WebhookEvent;
 use App\Domain\Strava\Webhook\WebhookEventRepository;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Mutex\Mutex;
 use App\Tests\Console\ConsoleCommandTestCase;
 use App\Tests\Domain\Activity\ActivityBuilder;
 use App\Tests\Infrastructure\CQRS\Command\Bus\SpyCommandBus;
 use App\Tests\Infrastructure\FileSystem\SuccessfulPermissionChecker;
-use App\Tests\Infrastructure\Time\Clock\PausedClock;
 use App\Tests\Infrastructure\Time\ResourceUsage\FixedResourceUsage;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Application;
@@ -30,8 +30,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
 {
-    private const string TODAY = '2025-12-04';
-
     private ProcessStravaWebhooksConsoleCommand $command;
 
     public function testProcessesWebhooksAndDelegatesToStravaImport(): void
@@ -58,7 +56,9 @@ class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
         }
 
         $command = $this->getCommandInApplication('app:strava:webhooks-process');
-        $command->getApplication()->addCommand($this->buildStravaImportCommand($spyCommandBus = new SpyCommandBus()));
+        $application = $command->getApplication();
+        $this->assertNotNull($application);
+        $application->addCommand($this->buildStravaImportCommand($spyCommandBus = new SpyCommandBus()));
 
         $commandTester = new CommandTester($command);
         $commandTester->execute(['command' => $command->getName()]);
@@ -104,7 +104,7 @@ class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
         $this->assertStringContainsString('No webhook events left to process...', $commandTester->getDisplay());
     }
 
-    public function testPostponesWhenLockIsAlreadyAcquired(): void
+    public function testPostponesWhenImportDataLockIsAlreadyAcquired(): void
     {
         $this->getContainer()->get(WebhookEventRepository::class)->add(WebhookEvent::create(
             objectId: '1',
@@ -114,8 +114,8 @@ class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
         ));
 
         $this->getConnection()->executeStatement(
-            'INSERT INTO KeyValue (`key`, `value`) VALUES (:key, :value)',
-            ['key' => 'lock.importData', 'value' => '{"lockAcquiredBy": "test", "heartbeat": 1764806400}']
+            'INSERT INTO LockKey (keyId, keyToken, keyExpiration) VALUES (:keyId, :keyToken, :keyExpiration)',
+            ['keyId' => 'importData', 'keyToken' => 'otherToken', 'keyExpiration' => 4102444800]
         );
 
         $command = $this->getCommandInApplication('app:strava:webhooks-process');
@@ -146,11 +146,7 @@ class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
         return new ProcessStravaWebhooksConsoleCommand(
             webhookEventRepository: $this->getContainer()->get(WebhookEventRepository::class),
             activityRepository: $this->getContainer()->get(ActivityRepository::class),
-            mutex: new Mutex(
-                connection: $this->getConnection(),
-                clock: PausedClock::fromString(self::TODAY),
-                lockName: LockName::IMPORT_DATA,
-            ),
+            importDataLock: $this->getContainer()->get(ImportDataLock::class),
             importMode: $importMode,
             strava: $this->getContainer()->get(Strava::class),
             logger: new NullLogger(),
@@ -164,11 +160,7 @@ class ProcessStravaWebhooksConsoleCommandTest extends ConsoleCommandTestCase
             resourceUsage: new FixedResourceUsage(),
             strava: $this->getContainer()->get(Strava::class),
             logger: new NullLogger(),
-            mutex: new Mutex(
-                connection: $this->getConnection(),
-                clock: PausedClock::fromString(self::TODAY),
-                lockName: LockName::IMPORT_DATA,
-            ),
+            importDataLock: $this->getContainer()->get(ImportDataLock::class),
             appStatusChecker: new AppStatusChecker(new SuccessfulPermissionChecker()),
             importMode: ImportMode::STRAVA_API,
         );

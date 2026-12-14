@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Milestone\FunComparison;
 
 use App\Domain\Milestone\FunComparison\StreakFunComparison;
@@ -9,7 +11,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 
 class StreakFunComparisonTest extends TestCase
 {
-    #[DataProvider(methodName: 'resolveProvider')]
+    #[DataProvider('resolveProvider')]
     public function testResolve(int $days, StreakFunComparison $expected): void
     {
         $this->assertEquals($expected, StreakFunComparison::resolve($days));

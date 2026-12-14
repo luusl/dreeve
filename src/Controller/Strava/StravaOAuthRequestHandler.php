@@ -11,19 +11,16 @@ use App\Domain\Strava\InvalidStravaAccessToken;
 use App\Domain\Strava\Strava;
 use App\Domain\Strava\StravaClientId;
 use App\Domain\Strava\StravaClientSecret;
-use App\Infrastructure\Http\HtmlResponse;
-use App\Infrastructure\Serialization\Json;
+use App\Infrastructure\Http\Response\HtmlResponse;
 use App\Infrastructure\ValueObject\String\RelativeUrl;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\RequestOptions;
-use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Twig\Environment;
 
 #[AsController]
@@ -33,7 +30,7 @@ final readonly class StravaOAuthRequestHandler
         private StravaClientId $stravaClientId,
         private StravaClientSecret $stravaClientSecret,
         private Strava $strava,
-        private Client $client,
+        private HttpClientInterface $httpClient,
         private ImportMode $importMode,
         private Environment $twig,
         private AppUrl $appUrl,
@@ -68,26 +65,24 @@ final readonly class StravaOAuthRequestHandler
             // The user has no valid access token yet, so we need to start the authorization process.
             if ($code = $request->query->get('code')) {
                 try {
-                    $response = $this->client->post('https://www.strava.com/oauth/token', [
-                        RequestOptions::FORM_PARAMS => [
+                    $refreshToken = $this->httpClient->request('POST', 'https://www.strava.com/oauth/token', [
+                        'body' => [
                             'grant_type' => 'authorization_code',
                             'client_id' => (string) $this->stravaClientId,
                             'client_secret' => (string) $this->stravaClientSecret,
                             'code' => $code,
                         ],
-                    ]);
-
-                    $refreshToken = Json::decode($response->getBody()->getContents())['refresh_token'];
+                        'max_duration' => 30,
+                    ])->toArray()['refresh_token'];
 
                     return new HtmlResponse($this->twig->render('html/strava-oauth/refresh-token.html.twig', [
                         'refreshToken' => $refreshToken,
                         'url' => $this->appRootUrl($request),
                     ]));
-                } catch (ClientException|RequestException $e) {
+                } catch (HttpExceptionInterface $e) {
+                    $error = $e->getResponse()->getContent(false);
+                } catch (ExceptionInterface $e) {
                     $error = $e->getMessage();
-                    if (($response = $e->getResponse()) instanceof ResponseInterface) {
-                        $error = $response->getBody()->getContents();
-                    }
                 }
             }
 

@@ -8,6 +8,7 @@ use App\Domain\Settings\SettingsGroup;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\UpdateAthleteSettings\UpdateAthleteSettings;
 use App\Infrastructure\CQRS\Command\Bus\CommandBus;
+use App\Infrastructure\Serialization\Input;
 use App\Tests\ContainerTestCase;
 
 class UpdateAthleteSettingsCommandHandlerTest extends ContainerTestCase
@@ -20,33 +21,29 @@ class UpdateAthleteSettingsCommandHandlerTest extends ContainerTestCase
         $this->settingsRepository->saveGroup(
             group: SettingsGroup::GENERAL,
             data: [
-                'appSubTitle' => 'A subtitle that should be left alone',
                 'profilePictureUrl' => 'https://example.com/picture.png',
                 'birthday' => '1980-01-01',
                 'firstName' => 'John',
                 'maxHeartRateFormula' => 'fox',
-                'ftpHistory' => ['cycling' => [['on' => '2020-01-01', 'ftp' => 250]]],
                 'heartRateZones' => ['mode' => 'absolute'],
             ]
         );
 
-        $this->commandBus->dispatch(UpdateAthleteSettings::fromPayload([
+        $this->commandBus->dispatch(UpdateAthleteSettings::fromPayload(Input::from([
             'athlete' => [
                 'birthday' => '1990-01-01',
                 'firstName' => 'Jane',
                 'lastName' => 'Doe',
                 'maxHeartRateFormula' => 'arena',
             ],
-        ]));
+        ])));
 
         $this->assertEquals([
-            'appSubTitle' => 'A subtitle that should be left alone',
             'profilePictureUrl' => 'https://example.com/picture.png',
             'birthday' => '1990-01-01',
             'firstName' => 'Jane',
             'maxHeartRateFormula' => 'arena',
-            // The FTP history and heart rate zones are managed on the general settings form.
-            'ftpHistory' => ['cycling' => [['on' => '2020-01-01', 'ftp' => 250]]],
+            // The heart rate zones are managed on the general settings form.
             'heartRateZones' => ['mode' => 'absolute'],
             'restingHeartRateFormula' => 'heuristicAgeBased',
             'lastName' => 'Doe',

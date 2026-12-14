@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Gate;
 
 use App\Controller\Strava\StravaWebhookRequestHandler;
+use Symfony\Bundle\SecurityBundle\Debug\TraceableFirewallListener;
+use Symfony\Bundle\SecurityBundle\EventListener\FirewallListener;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\EventListener\RouterListener;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-final readonly class GateRequestListener implements EventSubscriberInterface
+final readonly class GateRequestListener
 {
     /**
      * @param iterable<Gate> $gates
@@ -21,6 +24,11 @@ final readonly class GateRequestListener implements EventSubscriberInterface
     ) {
     }
 
+    #[AsEventListener(
+        event: KernelEvents::REQUEST,
+        before: [FirewallListener::class, TraceableFirewallListener::class],
+        after: RouterListener::class.'::onKernelRequest',
+    )]
     public function onKernelRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest()) {
@@ -52,15 +60,5 @@ final readonly class GateRequestListener implements EventSubscriberInterface
             || '/api/v1' === $path || str_starts_with($path, '/api/v1/')
             || '/mcp' === $path || str_starts_with($path, '/mcp/')
             || StravaWebhookRequestHandler::STRAVA_WEBHOOKS_ENDPOINT === $path;
-    }
-
-    /**
-     * @codeCoverageIgnore
-     */
-    public static function getSubscribedEvents(): array
-    {
-        // Priority 12: after the RouterListener, before the firewall (priority 8)
-        // so a gate can preempt the login redirect.
-        return [KernelEvents::REQUEST => [['onKernelRequest', 12]]];
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Controller\Api\V1\Activity;
 
 use App\Domain\Activity\ActivityId;
@@ -95,7 +97,6 @@ class ActivitySearchRequestHandlerTest extends ControllerWebTestCase
     {
         $this->provideFullTestSet();
         $activityStreamRepository = $this->getContainer()->get(ActivityStreamRepository::class);
-        assert($activityStreamRepository instanceof ActivityStreamRepository);
         $activityStreamRepository->add(ActivityStreamBuilder::fromDefaults()
             ->withActivityId(ActivityId::fromUnprefixed('9756441741'))
             ->withStreamType(StreamType::LAT_LNG)
@@ -146,6 +147,9 @@ class ActivitySearchRequestHandlerTest extends ControllerWebTestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function provideInvalidQueryParameters(): iterable
     {
         yield 'a non existing date' => ['?filters[from]=2026-02-29'];

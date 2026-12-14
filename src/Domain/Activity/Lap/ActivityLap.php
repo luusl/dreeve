@@ -12,6 +12,7 @@ use App\Infrastructure\Measurement\Velocity\MetersPerSecond;
 use App\Infrastructure\Measurement\Velocity\SecPer100Meter;
 use App\Infrastructure\Measurement\Velocity\SecPerKm;
 use App\Infrastructure\Time\Format\ProvideTimeFormats;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -21,31 +22,31 @@ final readonly class ActivityLap implements SupportsAITooling
     use ProvideTimeFormats;
 
     private function __construct(
-        #[ORM\Id, ORM\Column(type: 'string', unique: true)]
+        #[ORM\Id, ORM\Column(type: Types::STRING, unique: true)]
         private ActivityLapId $lapId,
-        #[ORM\Column(type: 'string')]
+        #[ORM\Column(type: Types::STRING)]
         private ActivityId $activityId,
-        #[ORM\Column(type: 'integer')]
+        #[ORM\Column(type: Types::INTEGER)]
         private int $lapNumber,
-        #[ORM\Column(type: 'string')]
+        #[ORM\Column(type: Types::STRING)]
         private string $name,
-        #[ORM\Column(type: 'integer')]
+        #[ORM\Column(type: Types::INTEGER)]
         private int $elapsedTimeInSeconds,
-        #[ORM\Column(type: 'integer')]
+        #[ORM\Column(type: Types::INTEGER)]
         private int $movingTimeInSeconds,
-        #[ORM\Column(type: 'integer')]
+        #[ORM\Column(type: Types::INTEGER)]
         private Meter $distance,
-        #[ORM\Column(type: 'float')]
+        #[ORM\Column(type: Types::FLOAT)]
         private MetersPerSecond $averageSpeed,
-        #[ORM\Column(type: 'float')]
+        #[ORM\Column(type: Types::FLOAT)]
         private MetersPerSecond $minAverageSpeed,
-        #[ORM\Column(type: 'float')]
+        #[ORM\Column(type: Types::FLOAT)]
         private MetersPerSecond $maxAverageSpeed,
-        #[ORM\Column(type: 'float')]
+        #[ORM\Column(type: Types::FLOAT)]
         private MetersPerSecond $maxSpeed,
-        #[ORM\Column(type: 'integer')]
+        #[ORM\Column(type: Types::INTEGER)]
         private Meter $elevationDifference,
-        #[ORM\Column(type: 'integer', nullable: true)]
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
         private ?int $averageHeartRate,
     ) {
     }
@@ -192,7 +193,7 @@ final readonly class ActivityLap implements SupportsAITooling
         $averageSpeed = $this->getAverageSpeed()->toFloat();
 
         $relative = ($averageSpeed - $min) / ($max - $min) * 100;
-        $relative = max(0, min(100, $relative));
+        $relative = clamp($relative, 0, 100);
 
         return round($relative, 2);
     }
@@ -229,7 +230,6 @@ final readonly class ActivityLap implements SupportsAITooling
     {
         return [
             'id' => $this->getLapId()->toUnprefixedString(),
-            'activityId' => $this->getActivityId()->toUnprefixedString(),
             'lapNumber' => $this->getLapNumber(),
             'elapsedTimeInSeconds' => $this->getElapsedTimeInSeconds(),
             'movingTimeInSeconds' => $this->getMovingTimeInSeconds(),

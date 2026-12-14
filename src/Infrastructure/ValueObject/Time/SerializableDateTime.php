@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\ValueObject\Time;
 
 use Carbon\Carbon;
+use Time\Duration;
 
 class SerializableDateTime extends \DateTimeImmutable implements \JsonSerializable, \Stringable
 {
@@ -42,6 +43,16 @@ class SerializableDateTime extends \DateTimeImmutable implements \JsonSerializab
         );
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
+    public static function fromLocalDateTimeString(string $value): self
+    {
+        $value = trim($value);
+
+        return self::createFromFormat(19 === strlen($value) ? 'Y-m-d\TH:i:s' : 'Y-m-d\TH:i', $value);
+    }
+
     public static function some(): self
     {
         return self::fromString('2025-01-01 00:00:00');
@@ -77,9 +88,9 @@ class SerializableDateTime extends \DateTimeImmutable implements \JsonSerializab
         return $this->setTimezone($timezone);
     }
 
-    public function getSecondsUntilMidnight(): int
+    public function getDurationUntilMidnight(): Duration
     {
-        return $this->modify('tomorrow midnight')->getTimestamp() - $this->getTimestamp();
+        return Duration::fromSeconds($this->modify('tomorrow midnight')->getTimestamp() - $this->getTimestamp());
     }
 
     public function getHourWithoutLeadingZero(): int

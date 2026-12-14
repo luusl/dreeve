@@ -7,16 +7,17 @@ namespace App\Domain\Automation\UpdateAutomationRule;
 use App\Domain\Automation\Action\ActionType;
 use App\Domain\Automation\AutomationRuleId;
 use App\Domain\Automation\Condition\ConditionType;
-use App\Domain\Automation\ParsesAutomationRulePayload;
+use App\Domain\Automation\ProvideAutomationRulePayload;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
+use App\Infrastructure\Serialization\Input;
 
 final readonly class UpdateAutomationRule extends DomainCommand implements DeserializableCommand
 {
     use ProvidesCommandName;
-    use ParsesAutomationRulePayload;
+    use ProvideAutomationRulePayload;
 
     /**
      * @param list<array{type: ConditionType, config: array<string, mixed>}> $conditions
@@ -32,19 +33,25 @@ final readonly class UpdateAutomationRule extends DomainCommand implements Deser
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        if (!isset($payload['automationRuleId']) || !is_string($payload['automationRuleId']) || '' === trim($payload['automationRuleId'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('An "automationRuleId" is required.');
-        }
-
         return new self(
-            automationRuleId: AutomationRuleId::fromString(trim($payload['automationRuleId'])),
-            label: self::parseLabel($payload),
-            isEnabled: self::parseIsEnabled($payload),
-            stopProcessing: self::parseStopProcessing($payload),
-            conditions: self::parseConditions($payload),
-            actions: self::parseActions($payload),
+            automationRuleId: AutomationRuleId::fromString($input->string('automationRuleId') ?? throw CouldNotDeserializeCommand::invalidPayload('An "automationRuleId" is required.')),
+            label: $input->string('label') ?? throw CouldNotDeserializeCommand::invalidPayload('A non-empty "label" is required.'),
+            isEnabled: $input->bool('enabled') ?? true,
+            stopProcessing: $input->bool('stopProcessing') ?? true,
+            conditions: self::parseComponents(
+                input: $input,
+                key: 'conditions',
+                enum: ConditionType::class,
+                label: 'condition',
+            ),
+            actions: self::parseComponents(
+                input: $input,
+                key: 'actions',
+                enum: ActionType::class,
+                label: 'action',
+            ),
         );
     }
 

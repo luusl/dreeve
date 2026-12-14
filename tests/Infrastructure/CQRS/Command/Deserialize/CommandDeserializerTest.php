@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\CQRS\Command\Deserialize;
 
 use App\Infrastructure\CQRS\Command\Deserialize\CommandDeserializer;
@@ -36,12 +38,27 @@ class CommandDeserializerTest extends TestCase
 
     public function testDeserializeWithUnknownCommand(): void
     {
-        $this->expectExceptionObject(CouldNotDeserializeCommand::unknownCommand('not-a-known-command'));
+        $this->expectException(CouldNotDeserializeCommand::class);
+        $this->expectExceptionMessageIsOrContains('Could not deserialize command, "not-a-known-command" is not a known command.');
 
         $this->commandDeserializer->deserialize(Json::encode([
             'commandName' => 'not-a-known-command',
             'payload' => [],
         ]));
+    }
+
+    public function testItShouldThrowOnDuplicateCommandNames(): void
+    {
+        $this->expectExceptionObject(new \LogicException(sprintf(
+            'Duplicate deserializable command name "test-deserializable-command" on "%s" and "%s".',
+            TestDeserializableCommand::class,
+            DuplicateDeserializableCommandStub::class,
+        )));
+
+        new DeserializableCommandRegistry([
+            TestDeserializableCommand::class,
+            DuplicateDeserializableCommandStub::class,
+        ]);
     }
 
     #[\Override]
@@ -50,7 +67,7 @@ class CommandDeserializerTest extends TestCase
         parent::setUp();
 
         $this->commandDeserializer = new CommandDeserializer(new DeserializableCommandRegistry([
-            'test-deserializable-command' => TestDeserializableCommand::class,
+            TestDeserializableCommand::class,
         ]));
     }
 }

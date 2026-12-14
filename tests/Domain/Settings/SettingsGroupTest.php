@@ -21,6 +21,7 @@ class SettingsGroupTest extends TestCase
     {
         foreach (SettingsGroup::cases() as $group) {
             $this->assertSame($group, SettingsGroup::fromSlug($group->getSlug()));
+            $this->assertNotEmpty($group->getSettingsNames());
             $this->assertFileExists(sprintf('%s/templates/html/admin/page/settings/%s.html.twig', dirname(__DIR__, 3), $group->getSlug()));
         }
     }

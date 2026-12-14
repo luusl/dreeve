@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\ValueObject\Geography;
 
 use App\Infrastructure\Serialization\Json;
@@ -17,6 +19,7 @@ class CoordinateTest extends TestCase
             latitude: Latitude::fromString('3'),
             longitude: Longitude::fromString('2'),
         );
+        $this->assertNotNull($coordinate);
 
         $this->assertEquals(
             Latitude::fromString('3'),

@@ -8,11 +8,7 @@ use App\Domain\Activity\ActivityType;
 use App\Infrastructure\Measurement\Length\Kilometer;
 use App\Infrastructure\Measurement\Length\NauticalMile;
 use App\Infrastructure\Measurement\UnitSystem;
-use App\Infrastructure\Measurement\Velocity\KmPerHour;
-use App\Infrastructure\Measurement\Velocity\Knot;
-use App\Infrastructure\Measurement\Velocity\SecPer100Meter;
-use App\Infrastructure\Measurement\Velocity\SecPerKm;
-use App\Infrastructure\Measurement\Velocity\Velocity;
+use App\Infrastructure\Measurement\Velocity\VelocityUnit;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -79,6 +75,7 @@ enum SportType: string implements TranslatableInterface
     case PHYSICAL_THERAPY = 'PhysicalTherapy';
     // Outdoor Sports.
     case GOLF = 'Golf';
+    case DISC_GOLF = 'DiscGolf';
     case ROCK_CLIMBING = 'RockClimbing';
     case SAIL = 'Sail';
     // Team Sports.
@@ -96,22 +93,22 @@ enum SportType: string implements TranslatableInterface
             self::SAIL,
             self::WIND_SURF,
             self::KITE_SURF,
-        ]);
+        ], true);
     }
 
-    public function getVelocityDisplayPreference(): Velocity
+    public function getVelocityUnit(): VelocityUnit
     {
         if ($this->usesNauticalUnits()) {
-            return Knot::zero();
+            return VelocityUnit::KNOT;
         }
 
-        if (ActivityType::RUN === self::getActivityType() || ActivityType::WALK === self::getActivityType()) {
-            return SecPerKm::zero();
+        if (ActivityType::RUN === $this->getActivityType() || ActivityType::WALK === $this->getActivityType()) {
+            return VelocityUnit::SEC_PER_KM;
         }
 
         return match ($this) {
-            self::POOL_SWIM, self::OPEN_WATER_SWIM => SecPer100Meter::zero(),
-            default => KmPerHour::zero(),
+            self::POOL_SWIM, self::OPEN_WATER_SWIM => VelocityUnit::SEC_PER_100_METER,
+            default => VelocityUnit::KM_PER_HOUR,
         };
     }
 
@@ -124,23 +121,9 @@ enum SportType: string implements TranslatableInterface
         return $distance;
     }
 
-    public function toDisplaySpeed(KmPerHour $speed): Knot|KmPerHour
-    {
-        if ($this->usesNauticalUnits()) {
-            return $speed->toKnots();
-        }
-
-        return $speed;
-    }
-
     public function distanceSymbol(UnitSystem $unitSystem): string
     {
         return $this->toDisplayDistance(Kilometer::from(1))->toUnitSystem($unitSystem)->getSymbol();
-    }
-
-    public function speedSymbol(UnitSystem $unitSystem): string
-    {
-        return $this->toDisplaySpeed(KmPerHour::from(1))->toUnitSystem($unitSystem)->getSymbol();
     }
 
     public function getDistancePrecision(): int
@@ -152,8 +135,20 @@ enum SportType: string implements TranslatableInterface
         return $this->getActivityType()->getDistancePrecision();
     }
 
+    public function displaysDescent(): bool
+    {
+        return in_array($this, [
+            self::ALPINE_SKI,
+            self::SNOWBOARD,
+        ], true);
+    }
+
     public function getTemplateName(): string
     {
+        if ($this->displaysDescent()) {
+            return 'activity--sport-type--alpine';
+        }
+
         if (ActivityType::RUN === self::getActivityType() || ActivityType::WALK === self::getActivityType()) {
             return 'activity--sport-type--run';
         }
@@ -202,6 +197,7 @@ enum SportType: string implements TranslatableInterface
             self::CROSSFIT => $translator->trans('Crossfit', locale: $locale),
             self::ELLIPTICAL => $translator->trans('Elliptical', locale: $locale),
             self::GOLF => $translator->trans('Golf', locale: $locale),
+            self::DISC_GOLF => $translator->trans('Disc Golf', locale: $locale),
             self::HAND_CYCLE => $translator->trans('Hand Cycle', locale: $locale),
             self::HIIT => $translator->trans('HIIT', locale: $locale),
             self::PICKLE_BALL => $translator->trans('Pickle Ball', locale: $locale),
@@ -267,6 +263,7 @@ enum SportType: string implements TranslatableInterface
             self::CROSSFIT => $translator->trans('Crossfit', locale: $locale),
             self::ELLIPTICAL => $translator->trans('Elliptical', locale: $locale),
             self::GOLF => $translator->trans('Golf', locale: $locale),
+            self::DISC_GOLF => $translator->trans('Disc Golf', locale: $locale),
             self::HAND_CYCLE => $translator->trans('Hand Cycle', locale: $locale),
             self::HIIT => $translator->trans('HIIT', locale: $locale),
             self::PICKLE_BALL => $translator->trans('Pickle Ball', locale: $locale),
@@ -325,7 +322,7 @@ enum SportType: string implements TranslatableInterface
             // MIND_BODY_SPORTS.
             SportType::PILATES, SportType::YOGA, SportType::PHYSICAL_THERAPY => ActivityType::MIND_BODY_SPORTS,
             // OUTDOOR_SPORTS.
-            SportType::GOLF, SportType::ROCK_CLIMBING, SportType::SAIL => ActivityType::OUTDOOR_SPORTS,
+            SportType::GOLF, SportType::DISC_GOLF, SportType::ROCK_CLIMBING, SportType::SAIL => ActivityType::OUTDOOR_SPORTS,
             // TEAM SPORTS.
             SportType::SOCCER, SportType::BASKETBALL, SportType::VOLLEYBALL, SportType::CRICKET => ActivityType::TEAM_SPORTS,
             // ADAPTIVE_INCLUSIVE_SPORTS
@@ -345,19 +342,19 @@ enum SportType: string implements TranslatableInterface
             self::RUN,
             self::TRAIL_RUN,
             self::VIRTUAL_RUN,
-        ]);
+        ], true);
     }
 
     public function supportsSplits(): bool
     {
-        if (in_array($this->getActivityType(), [ActivityType::RUN, ActivityType::WALK])) {
+        if (in_array($this->getActivityType(), [ActivityType::RUN, ActivityType::WALK], true)) {
             return true;
         }
 
         return in_array($this, [
             self::POOL_SWIM,
             self::OPEN_WATER_SWIM,
-        ]);
+        ], true);
     }
 
     public function supportsShiftingStats(): bool
@@ -369,7 +366,7 @@ enum SportType: string implements TranslatableInterface
             self::E_BIKE_RIDE,
             self::E_MOUNTAIN_BIKE_RIDE,
             self::VELO_MOBILE,
-        ]);
+        ], true);
     }
 
     public function supportsReverseGeocoding(): bool
@@ -399,7 +396,7 @@ enum SportType: string implements TranslatableInterface
             self::BOXING,
             self::PADEL,
             self::PHYSICAL_THERAPY,
-        ]);
+        ], true);
     }
 
     public function supportsWeather(): bool
@@ -428,11 +425,20 @@ enum SportType: string implements TranslatableInterface
             self::BOXING,
             self::PADEL,
             self::PHYSICAL_THERAPY,
-        ]);
+        ], true);
     }
 
     public function isVirtualRide(): bool
     {
         return self::VIRTUAL_RIDE === $this;
+    }
+
+    public function isVirtual(): bool
+    {
+        return in_array($this, [
+            self::VIRTUAL_RIDE,
+            self::VIRTUAL_RUN,
+            self::VIRTUAL_ROW,
+        ], true);
     }
 }

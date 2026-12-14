@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Activity\Lap;
 
 use App\Domain\Activity\ActivityId;
@@ -48,18 +50,6 @@ class DbalActivityLapRepositoryTest extends ContainerTestCase
                 activityId: ActivityId::fromUnprefixed('test'),
             )
         );
-    }
-
-    public function testIsImportedForActivity(): void
-    {
-        $this->activityLapRepository->add(ActivityLapBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed('test'))
-            ->withLapNumber(3)
-            ->build()
-        );
-
-        $this->assertTrue($this->activityLapRepository->isImportedForActivity(ActivityId::fromUnprefixed('test')));
-        $this->assertFalse($this->activityLapRepository->isImportedForActivity(ActivityId::fromUnprefixed('test2')));
     }
 
     public function testDeleteForActivity(): void

@@ -8,27 +8,28 @@ use App\Domain\Activity\ActivityExclusion;
 use App\Domain\Activity\ActivityExclusions;
 use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\ActivityName;
-use App\Domain\Activity\ProvideCaloriesFromPayload;
+use App\Domain\Activity\ProvideActivityPayload;
 use App\Domain\Activity\SportType\SportType;
 use App\Domain\Activity\WorkoutType;
 use App\Domain\Gear\GearId;
-use App\Domain\Image\NewImage;
-use App\Domain\Image\ProvideLocalImageFromDropZonePayload;
-use App\Domain\Image\RemovedImage;
+use App\Domain\Media\DropZone\ProvideMediaItemsFromDropZonePayload;
+use App\Domain\Media\DropZone\RemovedMediaItem;
+use App\Domain\Media\NewMediaItem;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
+use App\Infrastructure\Serialization\Input;
 
 final readonly class UpdateActivity extends DomainCommand implements DeserializableCommand
 {
-    use ProvideCaloriesFromPayload;
-    use ProvideLocalImageFromDropZonePayload;
+    use ProvideActivityPayload;
+    use ProvideMediaItemsFromDropZonePayload;
     use ProvidesCommandName;
 
     /**
-     * @param array<NewImage>     $newImages
-     * @param array<RemovedImage> $removedImages
+     * @param array<NewMediaItem>     $newMediaItems
+     * @param array<RemovedMediaItem> $removedMediaItems
      */
     private function __construct(
         private ActivityId $activityId,
@@ -42,63 +43,38 @@ final readonly class UpdateActivity extends DomainCommand implements Deserializa
         private bool $isCommute,
         private bool $isGroupActivity,
         private ActivityExclusions $excludedFrom,
-        private array $newImages,
-        private array $removedImages,
+        private array $newMediaItems,
+        private array $removedMediaItems,
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        if (!isset($payload['activityId'], $payload['name'])
-            || !is_string($payload['activityId'])
-            || !is_string($payload['name'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('An "activityId" and "name" are required.');
-        }
-
-        $name = trim($payload['name']);
-        if ('' === $name) {
-            throw CouldNotDeserializeCommand::invalidPayload('The name cannot be empty.');
-        }
-
-        if (!isset($payload['sportType']) || !is_string($payload['sportType']) || !$sportType = SportType::tryFrom($payload['sportType'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('A valid "sportType" is required.');
-        }
-
-        $workoutType = null;
-        if (isset($payload['workoutType']) && is_string($payload['workoutType']) && '' !== trim($payload['workoutType'])
-            && !$workoutType = WorkoutType::tryFrom(trim($payload['workoutType']))) {
-            throw CouldNotDeserializeCommand::invalidPayload('The "workoutType" is invalid.');
-        }
-
-        $description = isset($payload['description']) && is_string($payload['description']) ? trim($payload['description']) : '';
-        $deviceName = isset($payload['deviceName']) && is_string($payload['deviceName']) ? trim($payload['deviceName']) : '';
-
-        $gearId = isset($payload['gearId']) && is_string($payload['gearId']) && '' !== trim($payload['gearId'])
-            ? GearId::fromString(trim($payload['gearId']))
-            : null;
-
-        [$newImages, $removedImages] = self::parseImages($payload, 'images');
-
-        $excludedFrom = is_array($payload['excludedFrom'] ?? null) ? $payload['excludedFrom'] : [];
-        $exclusions = array_values(array_filter(
-            ActivityExclusion::cases(),
-            static fn (ActivityExclusion $exclusion): bool => filter_var($excludedFrom[$exclusion->value] ?? false, FILTER_VALIDATE_BOOLEAN),
-        ));
+        $workoutType = $input->string('workoutType');
+        $gearId = $input->string('gearId');
+        $excludedFrom = $input->input('excludedFrom');
+        [$newMediaItems, $removedMediaItems] = self::parseMediaItems(
+            input: $input,
+            payloadKey: 'mediaItems',
+        );
 
         return new self(
-            activityId: ActivityId::fromString($payload['activityId']),
-            name: ActivityName::fromString($name),
-            sportType: $sportType,
-            workoutType: $workoutType,
-            description: '' !== $description ? $description : null,
-            deviceName: '' !== $deviceName ? $deviceName : null,
-            gearId: $gearId,
-            calories: self::parseCalories($payload),
-            isCommute: filter_var($payload['isCommute'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            isGroupActivity: filter_var($payload['isGroupActivity'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            excludedFrom: ActivityExclusions::fromArray($exclusions),
-            newImages: $newImages,
-            removedImages: $removedImages,
+            activityId: ActivityId::fromString($input->string('activityId') ?? throw CouldNotDeserializeCommand::invalidPayload('An "activityId" is required.')),
+            name: ActivityName::fromString($input->string('name') ?? throw CouldNotDeserializeCommand::invalidPayload('A "name" is required.')),
+            sportType: SportType::tryFrom($input->string('sportType') ?? '') ?? throw CouldNotDeserializeCommand::invalidPayload('A valid "sportType" is required.'),
+            workoutType: null === $workoutType ? null : (WorkoutType::tryFrom($workoutType) ?? throw CouldNotDeserializeCommand::invalidPayload('The "workoutType" is invalid.')),
+            description: $input->string('description'),
+            deviceName: $input->string('deviceName'),
+            gearId: null !== $gearId ? GearId::fromString($gearId) : null,
+            calories: self::parseCalories($input),
+            isCommute: $input->bool('isCommute') ?? false,
+            isGroupActivity: $input->bool('isGroupActivity') ?? false,
+            excludedFrom: ActivityExclusions::fromArray(array_values(array_filter(
+                ActivityExclusion::cases(),
+                static fn (ActivityExclusion $exclusion): bool => $excludedFrom?->bool($exclusion->value) ?? false,
+            ))),
+            newMediaItems: $newMediaItems,
+            removedMediaItems: $removedMediaItems,
         );
     }
 
@@ -158,18 +134,18 @@ final readonly class UpdateActivity extends DomainCommand implements Deserializa
     }
 
     /**
-     * @return array<NewImage>
+     * @return array<NewMediaItem>
      */
-    public function getNewImages(): array
+    public function getNewMediaItems(): array
     {
-        return $this->newImages;
+        return $this->newMediaItems;
     }
 
     /**
-     * @return array<RemovedImage>
+     * @return array<RemovedMediaItem>
      */
-    public function getRemovedImages(): array
+    public function getRemovedMediaItems(): array
     {
-        return $this->removedImages;
+        return $this->removedMediaItems;
     }
 }

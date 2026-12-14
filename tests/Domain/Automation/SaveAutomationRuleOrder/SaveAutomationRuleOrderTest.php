@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\Automation\SaveAutomationRuleOrder;
 
+use App\Domain\Automation\AutomationRuleId;
 use App\Domain\Automation\SaveAutomationRuleOrder\SaveAutomationRuleOrder;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
+use App\Infrastructure\Serialization\Input;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -13,21 +15,21 @@ class SaveAutomationRuleOrderTest extends TestCase
 {
     public function testFromPayload(): void
     {
-        $command = SaveAutomationRuleOrder::fromPayload([
+        $command = SaveAutomationRuleOrder::fromPayload(Input::from([
             'order' => ['automationRule-2', 'automationRule-1', 'automationRule-3'],
-        ]);
+        ]));
 
         $this->assertSame(
             ['automationRule-2', 'automationRule-1', 'automationRule-3'],
-            array_map(static fn ($id): string => (string) $id, $command->getOrderedIds())
+            array_map(static fn (AutomationRuleId $id): string => (string) $id, $command->getOrderedIds())
         );
     }
 
     public function testEntriesAreTrimmed(): void
     {
-        $command = SaveAutomationRuleOrder::fromPayload([
+        $command = SaveAutomationRuleOrder::fromPayload(Input::from([
             'order' => ['  automationRule-2  '],
-        ]);
+        ]));
 
         $this->assertSame('automationRule-2', (string) $command->getOrderedIds()[0]);
     }
@@ -40,7 +42,7 @@ class SaveAutomationRuleOrderTest extends TestCase
     {
         $this->expectExceptionObject(CouldNotDeserializeCommand::invalidPayload($expectedExceptionMessage));
 
-        SaveAutomationRuleOrder::fromPayload($payload);
+        SaveAutomationRuleOrder::fromPayload(Input::from($payload));
     }
 
     /**
@@ -65,7 +67,7 @@ class SaveAutomationRuleOrderTest extends TestCase
 
         yield 'entry that is not a non-empty string' => [
             ['order' => ['automationRule-1', '  ']],
-            'Each "order" entry must be a non-empty string.',
+            'A non-empty "order" list is required.',
         ];
     }
 }

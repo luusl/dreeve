@@ -6,6 +6,7 @@ namespace App\Domain\Integration\AI\Chat;
 
 use App\Application\ProfilePictureUrl;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\AI\Platform\Message\Role;
 
@@ -17,13 +18,13 @@ final class ChatMessage
     private ?string $firstLetterOfFirstName = null;
 
     public function __construct(
-        #[ORM\Id, ORM\Column(type: 'string')]
+        #[ORM\Id, ORM\Column(type: Types::STRING)]
         private readonly ChatMessageId $messageId,
-        #[ORM\Column(type: 'text')]
+        #[ORM\Column(type: Types::TEXT)]
         private readonly string $message,
-        #[ORM\Column(type: 'string')]
+        #[ORM\Column(type: Types::STRING)]
         private readonly Role $messageRole,
-        #[ORM\Column(type: 'datetime_immutable')]
+        #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         private readonly SerializableDateTime $on,
     ) {
     }
@@ -36,6 +37,11 @@ final class ChatMessage
     public function getMessage(): string
     {
         return $this->message;
+    }
+
+    public function getMessageTruncatedForContext(): string
+    {
+        return mb_strcut($this->message, 0, 4_000, 'UTF-8');
     }
 
     public function getMessageRole(): Role

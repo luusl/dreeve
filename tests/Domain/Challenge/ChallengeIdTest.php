@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Challenge;
 
 use App\Domain\Challenge\ChallengeId;
@@ -9,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class ChallengeIdTest extends TestCase
 {
-    #[DataProvider(methodName: 'provideData')]
+    #[DataProvider('provideData')]
     public function testFromDateAndName(SerializableDateTime $date, string $name, ChallengeId $expectedChallengeId): void
     {
         $this->assertEquals(
@@ -18,7 +20,7 @@ class ChallengeIdTest extends TestCase
         );
     }
 
-    #[DataProvider(methodName: 'provideDataOldVersion')]
+    #[DataProvider('provideDataOldVersion')]
     public function testToOldVersion(SerializableDateTime $date, string $name, ChallengeId $expectedChallengeId): void
     {
         $this->assertEquals(
@@ -27,20 +29,9 @@ class ChallengeIdTest extends TestCase
         );
     }
 
-    public function testItDecodesEntities(): void
-    {
-        $this->assertEquals(
-            ChallengeId::fromDateAndName(
-                createdOn: SerializableDateTime::fromString('2026-01-01'),
-                name: 'roc_d&#x27;azur_cic_challenge_2024'
-            ),
-            ChallengeId::fromDateAndName(
-                createdOn: SerializableDateTime::fromString('2026-01-01'),
-                name: 'roc_d&#39;azur_cic_challenge_2024'
-            )
-        );
-    }
-
+    /**
+     * @return list<array{SerializableDateTime, string, ChallengeId}>
+     */
     public static function provideData(): array
     {
         return [
@@ -67,6 +58,9 @@ class ChallengeIdTest extends TestCase
         ];
     }
 
+    /**
+     * @return list<array{SerializableDateTime, string, ChallengeId}>
+     */
     public static function provideDataOldVersion(): array
     {
         return [

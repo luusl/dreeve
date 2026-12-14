@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Navigation;
 
 use App\Application\Navigation\NavigationSection;
@@ -29,6 +31,17 @@ class SideBarTest extends ContainerTestCase
         $this->assertStringContainsString('href="/activities" aria-selected="false"', $render);
     }
 
+    public function testItOnlyLinksToActivityCollectionsWhenThereAreSome(): void
+    {
+        $this->provideFullTestSet();
+        $this->assertStringNotContainsString('href="/collections"', (string) $this->sideBar->render(NavigationSection::ACTIVITIES));
+
+        $this->addActivityCollectionFixtures();
+        $render = (string) $this->sideBar->render(NavigationSection::ACTIVITY_COLLECTIONS);
+
+        $this->assertStringContainsString('href="/collections" aria-selected="true"', $render);
+    }
+
     #[DataProvider('provideCacheTags')]
     public function testItIsCachedUntilItsCacheTagsAreInvalidated(RootCacheTag $cacheTag, bool $expectedToBeInvalidated): void
     {
@@ -49,12 +62,16 @@ class SideBarTest extends ContainerTestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{RootCacheTag, bool}>
+     */
     public static function provideCacheTags(): iterable
     {
         foreach (RootCacheTag::cases() as $cacheTag) {
             yield $cacheTag->value => [$cacheTag, in_array($cacheTag, [
                 RootCacheTag::ACTIVITIES,
                 RootCacheTag::ACTIVITY_IMAGES,
+                RootCacheTag::ACTIVITY_COLLECTIONS,
                 RootCacheTag::CHALLENGES,
                 RootCacheTag::GEAR,
                 RootCacheTag::SETTINGS_APPEARANCE,

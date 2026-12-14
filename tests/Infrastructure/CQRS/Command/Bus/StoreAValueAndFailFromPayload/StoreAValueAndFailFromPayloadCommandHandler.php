@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\CQRS\Command\Bus\StoreAValueAndFailFromPayload;
 
 use App\Infrastructure\CQRS\Command\Command;
@@ -13,7 +15,7 @@ final readonly class StoreAValueAndFailFromPayloadCommandHandler implements Comm
     ) {
     }
 
-    public function handle(Command $command): void
+    public function handle(Command $command): never
     {
         assert($command instanceof StoreAValueAndFailFromPayload);
 

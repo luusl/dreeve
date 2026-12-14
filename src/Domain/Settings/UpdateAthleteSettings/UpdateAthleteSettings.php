@@ -6,10 +6,12 @@ namespace App\Domain\Settings\UpdateAthleteSettings;
 
 use App\Domain\Settings\AthleteSettingsPayload;
 use App\Domain\Settings\GeneralSettings;
+use App\Domain\Settings\SettingsGroup;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
+use App\Infrastructure\Serialization\Input;
 
 final readonly class UpdateAthleteSettings extends DomainCommand implements DeserializableCommand
 {
@@ -23,15 +25,13 @@ final readonly class UpdateAthleteSettings extends DomainCommand implements Dese
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        $athlete = $payload['athlete'] ?? null;
-        if (!is_array($athlete)) {
-            throw CouldNotDeserializeCommand::invalidPayload('"athlete" must be an object.');
-        }
+        $athlete = $input->array('athlete') ?? throw CouldNotDeserializeCommand::invalidPayload('"athlete" must be an object.');
 
         try {
             $athlete = AthleteSettingsPayload::normalize($athlete);
+            SettingsGroup::GENERAL->assertOwnsSettings($athlete);
             GeneralSettings::fromArray($athlete);
         } catch (\RuntimeException|\InvalidArgumentException $e) {
             throw CouldNotDeserializeCommand::invalidPayload($e->getMessage());

@@ -12,11 +12,14 @@ use PHPUnit\Framework\TestCase;
 class SportTypeNameTest extends TestCase
 {
     #[DataProvider('provideSportNames')]
-    public function testTryResolve(string $name, ?SportType $expectedSportType): void
+    public function testToSportType(string $name, ?SportType $expectedSportType): void
     {
-        $this->assertSame($expectedSportType, SportTypeName::tryResolve($name));
+        $this->assertSame($expectedSportType, SportTypeName::fromString($name)->toSportType());
     }
 
+    /**
+     * @return array<string, array{string, ?SportType}>
+     */
     public static function provideSportNames(): array
     {
         return [

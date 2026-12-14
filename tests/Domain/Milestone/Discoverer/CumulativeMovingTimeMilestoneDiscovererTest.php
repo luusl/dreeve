@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Milestone\Discoverer;
 
 use App\Domain\Activity\ActivityId;
@@ -169,7 +171,7 @@ class CumulativeMovingTimeMilestoneDiscovererTest extends ContainerTestCase
     ): void {
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed($id))
+                ->withActivityId(ActivityId::fromUnprefixed((string) $id))
                 ->withStartDateTime(SerializableDateTime::fromString($date))
                 ->withMovingTimeInSeconds($movingTimeInSeconds)
                 ->withSportType($sportType)

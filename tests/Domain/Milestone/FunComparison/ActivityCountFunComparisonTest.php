@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Milestone\FunComparison;
 
 use App\Domain\Milestone\FunComparison\ActivityCountFunComparison;
@@ -23,7 +25,7 @@ class ActivityCountFunComparisonTest extends TestCase
         $this->assertNull(ActivityCountFunComparison::resolve(9));
     }
 
-    #[DataProvider(methodName: 'resolveProvider')]
+    #[DataProvider('resolveProvider')]
     public function testResolve(int $count, ActivityCountFunComparison $expected): void
     {
         $this->assertEquals($expected, ActivityCountFunComparison::resolve($count));

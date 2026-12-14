@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Milestone\FunComparison;
 
 use App\Domain\Milestone\FunComparison\MovingTimeFunComparison;
@@ -10,7 +12,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 
 class MovingTimeFunComparisonTest extends TestCase
 {
-    #[DataProvider(methodName: 'resolveProvider')]
+    #[DataProvider('resolveProvider')]
     public function testResolve(float $hours, MovingTimeFunComparison $expected): void
     {
         $this->assertEquals($expected, MovingTimeFunComparison::resolve(Hour::from($hours)));

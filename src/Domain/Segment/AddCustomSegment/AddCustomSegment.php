@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Domain\Segment\AddCustomSegment;
 
 use App\Domain\Activity\ActivityId;
+use App\Domain\Activity\ActivityReference;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand;
 use App\Infrastructure\CQRS\Command\Deserialize\ProvidesCommandName;
 use App\Infrastructure\CQRS\Command\DomainCommand;
 use App\Infrastructure\CQRS\Command\ProvidesFlashMessage;
+use App\Infrastructure\Serialization\Input;
 use App\Infrastructure\ValueObject\String\Name;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class AddCustomSegment extends DomainCommand implements DeserializableCommand, ProvidesFlashMessage
 {
@@ -26,33 +29,38 @@ final readonly class AddCustomSegment extends DomainCommand implements Deseriali
     ) {
     }
 
-    public static function fromPayload(array $payload): self
+    public static function fromPayload(Input $input): self
     {
-        if (!isset($payload['activityId']) || !is_string($payload['activityId'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('An "activityId" is required.');
+        $activityReference = $input->string('activityId') ?? throw CouldNotDeserializeCommand::invalidPayload('An "activityId" is required.');
+
+        try {
+            $activityId = ActivityReference::parse($activityReference);
+        } catch (\InvalidArgumentException) {
+            throw CouldNotDeserializeCommand::invalidPayload('The "activityId" does not contain a valid activity id.');
         }
 
-        if (!isset($payload['name']) || !is_string($payload['name']) || '' === trim($payload['name'])) {
-            throw CouldNotDeserializeCommand::invalidPayload('A "name" is required.');
+        $name = $input->string('name') ?? throw CouldNotDeserializeCommand::invalidPayload('A "name" is required.');
+
+        $startIndex = $input->int('startIndex');
+        if (null === $startIndex || $startIndex < 0) {
+            throw CouldNotDeserializeCommand::invalidPayload('The "startIndex" must be a positive whole number.');
         }
 
-        foreach (['startIndex', 'endIndex'] as $key) {
-            $value = $payload[$key] ?? null;
-            if (!is_numeric($value) || (int) $value != $value || (int) $value < 0) {
-                throw CouldNotDeserializeCommand::invalidPayload(sprintf('The "%s" must be a positive whole number.', $key));
-            }
+        $endIndex = $input->int('endIndex');
+        if (null === $endIndex || $endIndex < 0) {
+            throw CouldNotDeserializeCommand::invalidPayload('The "endIndex" must be a positive whole number.');
         }
 
-        if ((int) $payload['startIndex'] >= (int) $payload['endIndex']) {
+        if ($startIndex >= $endIndex) {
             throw CouldNotDeserializeCommand::invalidPayload('The end of the segment must come after its start.');
         }
 
         return new self(
-            activityId: ActivityId::fromString($payload['activityId']),
-            startIndex: (int) $payload['startIndex'],
-            endIndex: (int) $payload['endIndex'],
-            name: Name::fromString(trim($payload['name'])),
-            isFavourite: filter_var($payload['isFavourite'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            activityId: $activityId,
+            startIndex: $startIndex,
+            endIndex: $endIndex,
+            name: Name::fromString($name),
+            isFavourite: $input->bool('isFavourite') ?? false,
         );
     }
 
@@ -81,8 +89,8 @@ final readonly class AddCustomSegment extends DomainCommand implements Deseriali
         return $this->isFavourite;
     }
 
-    public function getFlashMessage(TranslatorInterface $translator): string
+    public function getFlashMessage(): TranslatableInterface
     {
-        return $translator->trans('The segment has been created. Its efforts will show up after the next import run.', [], 'admin');
+        return new TranslatableMessage('The segment has been created. Its efforts will show up after the next import run.', domain: 'admin');
     }
 }

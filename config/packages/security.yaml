@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
@@ -40,7 +41,7 @@ security:
                 enable_csrf: true
             remember_me:
                 secret: '%kernel.secret%'
-                lifetime: 604800 # 7 days
+                lifetime: 2592000 # 30 days
                 path: '%env(app_base_path:APP_URL)%'
             logout:
                 path: admin_logout
@@ -54,14 +55,3 @@ security:
         - { path: '^/mcp(/|$)', roles: ROLE_MCP }
         - { path: ^/admin/login, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
-
-when@test:
-    security:
-        password_hashers:
-            # Password hashers are resource-intensive by design to ensure security.
-            # In tests, it's safe to reduce their cost to improve performance.
-            Symfony\Component\Security\Core\User\InMemoryUser:
-                algorithm: auto
-                cost: 4 # Lowest possible value for bcrypt
-                time_cost: 3 # Lowest possible value for argon
-                memory_cost: 10 # Lowest possible value for argon

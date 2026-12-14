@@ -1,9 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Import\StravaImport\ImportActivities;
 
 use App\Application\Import\ImportedActivities;
 use App\Application\Import\StravaImport\ImportActivities\ImportActivities;
+use App\Application\Import\StravaImport\ImportActivities\ImportActivitiesCommandHandler;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\ActivityImportStep;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\AnalyzeRouteGeography;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\DetermineActivityWeather;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\DownloadActivityImages;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\FetchActivityStreams;
+use App\Application\Import\StravaImport\ImportActivities\Pipeline\InitializeActivity;
 use App\Domain\Activity\Activity;
 use App\Domain\Activity\ActivityId;
 use App\Domain\Activity\ActivityIdRepository;
@@ -22,6 +31,7 @@ use App\Domain\Activity\Stream\ActivityStreamRepository;
 use App\Domain\Gear\GearId;
 use App\Domain\Gear\GearRepository;
 use App\Domain\Gear\GearType;
+use App\Domain\Import\Lock\ImportDataLock;
 use App\Domain\Segment\SegmentEffort\SegmentEffortId;
 use App\Domain\Segment\SegmentEffort\SegmentEffortRepository;
 use App\Domain\Segment\SegmentId;
@@ -83,12 +93,11 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->withStartingCoordinate(Coordinate::createFromLatAndLng(
                     Latitude::fromString('51.2'),
                     Longitude::fromString('3.18')
                 ))
-                ->withTotalImageCount(0)
                 ->build(),
             [
                 'start_date_local' => '2024-01-01T02:58:29Z',
@@ -96,7 +105,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
             ]
         ));
         $this->getContainer()->get(ActivityScanRepository::class)->add(
-            ActivityScan::create(activityId: ActivityId::fromUnprefixed(4), type: ActivityScanType::STREAMS)
+            ActivityScan::create(activityId: ActivityId::fromUnprefixed('4'), type: ActivityScanType::STREAMS)
         );
 
         $importedActivities = ImportedActivities::empty();
@@ -109,10 +118,9 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
         );
         $this->assertFileSystemWrites($this->getContainer()->get('file.storage'));
 
-        $this->assertSame(
-            [['key' => 'lock.importData', 'value' => '{"heartbeat":1697559304,"lockAcquiredBy":"test"}']],
-            $this->getConnection()->executeQuery('SELECT `key`, `value` FROM KeyValue')->fetchAllAssociative()
-        );
+        $locks = $this->getConnection()->executeQuery('SELECT keyId, keyExpiration FROM LockKey')->fetchAllKeyValue();
+        $this->assertSame(['importData'], array_keys($locks));
+        $this->assertGreaterThan(1, $locks['importData']);
         $this->assertSame(
             [
                 ['activityId' => 'activity-2', 'streamType' => 'watts'],
@@ -160,14 +168,14 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->build(),
             []
         ));
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(1000))
+                ->withActivityId(ActivityId::fromUnprefixed('1000'))
                 ->withStartingCoordinate(Coordinate::createFromLatAndLng(
                     Latitude::fromString('51.2'),
                     Longitude::fromString('3.18')
@@ -181,51 +189,51 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
         ));
 
         $segmentEffortOne = SegmentEffortBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1000))
+            ->withActivityId(ActivityId::fromUnprefixed('1000'))
             ->build();
         $this->getContainer()->get(SegmentEffortRepository::class)->add($segmentEffortOne);
 
         $stream = ActivityStreamBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1000))
+            ->withActivityId(ActivityId::fromUnprefixed('1000'))
             ->build();
         $this->getContainer()->get(ActivityStreamRepository::class)->add($stream);
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
                 ->withName('Delete this one as well')
-                ->withActivityId(ActivityId::fromUnprefixed(1001))
+                ->withActivityId(ActivityId::fromUnprefixed('1001'))
                 ->build(),
             []
         ));
         $this->getContainer()->get(SegmentEffortRepository::class)->add(
             SegmentEffortBuilder::fromDefaults()
-                ->withSegmentId(SegmentId::fromUnprefixed(1000))
+                ->withSegmentId(SegmentId::fromUnprefixed('1000'))
                 ->withSegmentEffortId(SegmentEffortId::random())
-                ->withActivityId(ActivityId::fromUnprefixed(1001))
+                ->withActivityId(ActivityId::fromUnprefixed('1001'))
                 ->build()
         );
         $this->getContainer()->get(SegmentRepository::class)->add(
             SegmentBuilder::fromDefaults()
-                ->withSegmentId(SegmentId::fromUnprefixed(1000))
+                ->withSegmentId(SegmentId::fromUnprefixed('1000'))
                 ->build()
         );
         $this->getContainer()->get(ActivityStreamRepository::class)->add(
             ActivityStreamBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(1001))
+                ->withActivityId(ActivityId::fromUnprefixed('1001'))
                 ->build()
         );
         $this->getContainer()->get(ActivitySplitRepository::class)->add(ActivitySplitBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1001))
+            ->withActivityId(ActivityId::fromUnprefixed('1001'))
             ->withUnitSystem(UnitSystem::IMPERIAL)
             ->withSplitNumber(3)
             ->build());
 
         $this->getContainer()->get(ActivityLapRepository::class)->add(ActivityLapBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1001))
+            ->withActivityId(ActivityId::fromUnprefixed('1001'))
             ->build());
 
         $this->getContainer()->get(ActivityBestEffortRepository::class)->add(ActivityBestEffortBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1001))
+            ->withActivityId(ActivityId::fromUnprefixed('1001'))
             ->build());
 
         $this->commandBus->dispatch(new ImportActivities($output, null, ImportedActivities::empty()));
@@ -244,14 +252,14 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(100))
+                ->withActivityId(ActivityId::fromUnprefixed('100'))
                 ->build(),
             []
         ));
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(1000))
+                ->withActivityId(ActivityId::fromUnprefixed('1000'))
                 ->build(),
             []
         ));
@@ -267,7 +275,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->build(), []
         ));
 
@@ -294,7 +302,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->withGearId(GearId::fromUnprefixed($assignedGearId))
                 ->build(), []
         ));
@@ -303,10 +311,13 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->assertEquals(
             null === $expectedGearId ? null : GearId::fromUnprefixed($expectedGearId),
-            $this->getContainer()->get(ActivityRepository::class)->find(ActivityId::fromUnprefixed(4))->getGearId()
+            $this->getContainer()->get(ActivityRepository::class)->find(ActivityId::fromUnprefixed('4'))->getGearId()
         );
     }
 
+    /**
+     * @return iterable<string, array{?GearType, string, bool, ?string}>
+     */
     public static function provideGearAssignments(): iterable
     {
         yield 'custom gear is kept when strava has no gear' => [GearType::CUSTOM, 'custom-one', false, 'custom-one'];
@@ -334,7 +345,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(2))
+                ->withActivityId(ActivityId::fromUnprefixed('2'))
                 ->build(), []
         ));
 
@@ -342,10 +353,9 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->assertMatchesTextSnapshot($output);
 
-        $this->assertSame(
-            [['key' => 'lock.importData', 'value' => '{"heartbeat":1697559304,"lockAcquiredBy":"test"}']],
-            $this->getConnection()->executeQuery('SELECT `key`, `value` FROM KeyValue')->fetchAllAssociative()
-        );
+        $locks = $this->getConnection()->executeQuery('SELECT keyId, keyExpiration FROM LockKey')->fetchAllKeyValue();
+        $this->assertSame(['importData'], array_keys($locks));
+        $this->assertGreaterThan(1, $locks['importData']);
     }
 
     public function testHandleWithTooManyActivitiesToProcessInOneImport(): void
@@ -357,7 +367,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(2))
+                ->withActivityId(ActivityId::fromUnprefixed('2'))
                 ->build(), []
         ));
 
@@ -365,10 +375,9 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->assertMatchesTextSnapshot($output);
 
-        $this->assertSame(
-            [['key' => 'lock.importData', 'value' => '{"heartbeat":1697559304,"lockAcquiredBy":"test"}']],
-            $this->getConnection()->executeQuery('SELECT `key`, `value` FROM KeyValue')->fetchAllAssociative()
-        );
+        $locks = $this->getConnection()->executeQuery('SELECT keyId, keyExpiration FROM LockKey')->fetchAllKeyValue();
+        $this->assertSame(['importData'], array_keys($locks));
+        $this->assertGreaterThan(1, $locks['importData']);
 
         $this->assertEquals(
             2,
@@ -383,7 +392,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(2))
+                ->withActivityId(ActivityId::fromUnprefixed('2'))
                 ->build(), []
         ));
 
@@ -409,7 +418,7 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->withSportType($sportTypeOfExistingActivity)
                 ->build(), []
         ));
@@ -420,6 +429,9 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
         $this->assertStringEndsWith('  => [4/7] Imported activity: "Night Ride5 - 11-09-2023"', (string) $output);
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>, SportType}>
+     */
     public static function provideImportSettingsThatSkipTheVirtualRide(): iterable
     {
         yield 'recorded before the cutoff date' => [['skipActivitiesRecordedBefore' => '2023-09-01'], SportType::RIDE];
@@ -433,14 +445,14 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(4))
+                ->withActivityId(ActivityId::fromUnprefixed('4'))
                 ->build(),
             []
         ));
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed(1000))
+                ->withActivityId(ActivityId::fromUnprefixed('1000'))
                 ->withStartingCoordinate(Coordinate::createFromLatAndLng(
                     Latitude::fromString('51.2'),
                     Longitude::fromString('3.18')
@@ -454,24 +466,24 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
         ));
 
         $segmentEffortOne = SegmentEffortBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1000))
+            ->withActivityId(ActivityId::fromUnprefixed('1000'))
             ->build();
         $this->getContainer()->get(SegmentEffortRepository::class)->add($segmentEffortOne);
 
         $stream = ActivityStreamBuilder::fromDefaults()
-            ->withActivityId(ActivityId::fromUnprefixed(1000))
+            ->withActivityId(ActivityId::fromUnprefixed('1000'))
             ->build();
         $this->getContainer()->get(ActivityStreamRepository::class)->add($stream);
 
         $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
             ActivityBuilder::fromDefaults()
                 ->withName('Delete this one as well')
-                ->withActivityId(ActivityId::fromUnprefixed(1001))
+                ->withActivityId(ActivityId::fromUnprefixed('1001'))
                 ->build(),
             []
         ));
 
-        $this->commandBus->dispatch(new ImportActivities($output, ActivityIds::fromArray([ActivityId::fromUnprefixed(4)]), ImportedActivities::empty()));
+        $this->commandBus->dispatch(new ImportActivities($output, ActivityIds::fromArray([ActivityId::fromUnprefixed('4')]), ImportedActivities::empty()));
 
         $this->assertSame(
             "Importing activities...\n"
@@ -480,15 +492,32 @@ class ImportActivitiesCommandHandlerTest extends ContainerTestCase
         );
     }
 
+    public function testStepsAreRegisteredInOrder(): void
+    {
+        /** @var iterable<ActivityImportStep> $steps */
+        $steps = new \ReflectionProperty(ImportActivitiesCommandHandler::class, 'steps')->getValue($this->getContainer()->get(ImportActivitiesCommandHandler::class));
+
+        $stepClasses = [];
+        foreach ($steps as $step) {
+            $stepClasses[] = $step::class;
+        }
+
+        $this->assertSame([
+            InitializeActivity::class,
+            FetchActivityStreams::class,
+            AnalyzeRouteGeography::class,
+            DetermineActivityWeather::class,
+            DownloadActivityImages::class,
+        ], $stepClasses);
+    }
+
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->getConnection()->executeStatement(
-            'INSERT INTO KeyValue (`key`, `value`) VALUES (:key, :value)',
-            ['key' => 'lock.importData', 'value' => '{"lockAcquiredBy": "test"}']
-        );
+        $this->getContainer()->get(ImportDataLock::class)->acquire();
+        $this->getConnection()->executeStatement('UPDATE LockKey SET keyExpiration = 1');
 
         $this->commandBus = $this->getContainer()->get(CommandBus::class);
         $this->strava = $this->getContainer()->get(Strava::class);

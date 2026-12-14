@@ -10,7 +10,9 @@ use App\Domain\Activity\SportType\SportType;
 use App\Domain\Activity\UpdateManuallyAddedActivity\UpdateManuallyAddedActivity;
 use App\Domain\Activity\WorkoutType;
 use App\Domain\Gear\GearId;
+use App\Domain\Media\MediaItemId;
 use App\Infrastructure\CQRS\Command\Deserialize\CouldNotDeserializeCommand;
+use App\Infrastructure\Serialization\Input;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -19,7 +21,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
 {
     public function testFromPayload(): void
     {
-        $command = UpdateManuallyAddedActivity::fromPayload([
+        $command = UpdateManuallyAddedActivity::fromPayload(Input::from([
             'activityId' => 'activity-1',
             'name' => '  My manual activity  ',
             'description' => 'A nice run',
@@ -35,7 +37,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
             'gearId' => 'gear-1',
             'isCommute' => 'true',
             'isGroupActivity' => 'true',
-        ]);
+        ]));
 
         $this->assertEquals(ActivityId::fromUnprefixed('1'), $command->getActivityId());
         $this->assertEquals(ActivityName::fromString('My manual activity'), $command->getName());
@@ -52,14 +54,14 @@ class UpdateManuallyAddedActivityTest extends TestCase
         $this->assertSame(171, $command->getMaxHeartRate());
         $this->assertTrue($command->isCommute());
         $this->assertTrue($command->isGroupActivity());
-        $this->assertSame([], $command->getNewImages());
-        $this->assertSame([], $command->getRemovedImages());
+        $this->assertSame([], $command->getNewMediaItems());
+        $this->assertSame([], $command->getRemovedMediaItems());
     }
 
     public function testFromPayloadWithEmptyOptionalFields(): void
     {
-        $command = UpdateManuallyAddedActivity::fromPayload([
-            ...self::validPayload(),
+        $command = UpdateManuallyAddedActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
             'description' => '   ',
             'gearId' => '',
             'elevation' => '',
@@ -67,7 +69,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
             'averageHeartRate' => '',
             'maxHeartRate' => ' ',
             'workoutType' => '',
-        ]);
+        ]));
 
         $this->assertNull($command->getDescription());
         $this->assertNull($command->getGearId());
@@ -80,24 +82,24 @@ class UpdateManuallyAddedActivityTest extends TestCase
         $this->assertFalse($command->isGroupActivity());
     }
 
-    public function testFromPayloadParsesNewAndRemovedImages(): void
+    public function testFromPayloadParsesNewAndRemovedMediaItems(): void
     {
-        $command = UpdateManuallyAddedActivity::fromPayload([
-            ...self::validPayload(),
-            'images' => json_encode([
+        $command = UpdateManuallyAddedActivity::fromPayload(Input::from([
+            ...$this->validPayload(),
+            'mediaItems' => json_encode([
                 ['status' => 'new', 'filename' => 'photo.jpg', 'content' => base64_encode('binary-content')],
-                ['status' => 'removed', 'path' => '/files/activities/existing.png'],
+                ['status' => 'removed', 'id' => 'mediaItem-existing'],
             ]),
-        ]);
+        ]));
 
-        $newImages = $command->getNewImages();
-        $this->assertCount(1, $newImages);
-        $this->assertSame('jpg', $newImages[0]->getFilename()->getExtension());
-        $this->assertSame('binary-content', $newImages[0]->getContent());
+        $newMediaItems = $command->getNewMediaItems();
+        $this->assertCount(1, $newMediaItems);
+        $this->assertSame('jpg', $newMediaItems[0]->getFilename()->getExtension());
+        $this->assertSame('binary-content', $newMediaItems[0]->getContent());
 
-        $removedImages = $command->getRemovedImages();
-        $this->assertCount(1, $removedImages);
-        $this->assertSame('files/activities/existing.png', $removedImages[0]->getPath()->toLocalImagePath());
+        $removedMediaItems = $command->getRemovedMediaItems();
+        $this->assertCount(1, $removedMediaItems);
+        $this->assertEquals(MediaItemId::fromString('mediaItem-existing'), $removedMediaItems[0]->getId());
     }
 
     /**
@@ -108,7 +110,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
     {
         $this->expectExceptionObject(CouldNotDeserializeCommand::invalidPayload($expectedExceptionMessage));
 
-        UpdateManuallyAddedActivity::fromPayload([...self::validPayload(), ...$payload]);
+        UpdateManuallyAddedActivity::fromPayload(Input::from([...$this->validPayload(), ...$payload]));
     }
 
     /**
@@ -117,7 +119,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
     public static function provideInvalidPayloads(): iterable
     {
         yield 'missing activityId' => [['activityId' => null], 'An "activityId" is required.'];
-        yield 'empty name' => [['name' => '   '], 'The name cannot be empty.'];
+        yield 'empty name' => [['name' => '   '], 'A "name" is required.'];
         yield 'invalid sportType' => [['sportType' => 'NotARealSport'], 'A valid "sportType" is required.'];
         yield 'invalid workoutType' => [['workoutType' => 'NotARealWorkout'], 'The "workoutType" is invalid.'];
         yield 'malformed startDateTime' => [['startDateTime' => '17-10-2023 16:15'], 'The "startDateTime" is invalid.'];
@@ -132,7 +134,7 @@ class UpdateManuallyAddedActivityTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private static function validPayload(): array
+    private function validPayload(): array
     {
         return [
             'activityId' => 'activity-1',

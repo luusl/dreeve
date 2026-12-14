@@ -4,23 +4,20 @@ declare(strict_types=1);
 
 namespace App\Domain\Settings;
 
-use App\Application\AppSubTitle;
 use App\Application\ProfilePictureUrl;
 use App\Domain\Athlete\Athlete;
 use App\Domain\Athlete\AthleteBirthDate;
 use App\Domain\Athlete\HeartRateZone\HeartRateZoneConfiguration;
 use App\Domain\Athlete\MaxHeartRate\MaxHeartRateFormulas;
 use App\Domain\Athlete\RestingHeartRate\RestingHeartRateFormulas;
-use App\Domain\Ftp\FtpHistory;
+use App\Infrastructure\Serialization\Input;
 
 final readonly class GeneralSettings
 {
     private function __construct(
-        private ?AppSubTitle $appSubTitle,
         private ?ProfilePictureUrl $profilePictureUrl,
         private Athlete $athlete,
         private HeartRateZoneConfiguration $heartRateZoneConfiguration,
-        private FtpHistory $ftpHistory,
     ) {
     }
 
@@ -30,9 +27,10 @@ final readonly class GeneralSettings
     public static function fromArray(?array $data): self
     {
         $data ??= [];
+        $input = Input::from($data);
 
-        $birthday = $data['birthday'] ?? null;
-        if (!is_string($birthday) || '' === trim($birthday)) {
+        $birthday = $input->string('birthday');
+        if (null === $birthday) {
             throw AthleteHasNotBeenConfigured::because('A "birthday" is required for the athlete in the general settings');
         }
 
@@ -46,40 +44,31 @@ final readonly class GeneralSettings
             throw AthleteHasNotBeenConfigured::because('A "lastName" is required for the athlete in the general settings');
         }
 
-        $maxHeartRateFormula = $data['maxHeartRateFormula'] ?? null;
-        if (!is_string($maxHeartRateFormula) && !is_array($maxHeartRateFormula)) {
+        $maxHeartRateFormula = $input->string('maxHeartRateFormula') ?? $input->array('maxHeartRateFormula');
+        if (null === $maxHeartRateFormula) {
             throw AthleteHasNotBeenConfigured::because('A "maxHeartRateFormula" is required for the athlete in the general settings');
         }
 
-        $restingHeartRateFormula = $data['restingHeartRateFormula'] ?? 'heuristicAgeBased';
-        if (!is_array($restingHeartRateFormula) && !is_int($restingHeartRateFormula)
-            && (!is_string($restingHeartRateFormula) || '' === trim($restingHeartRateFormula))) {
-            $restingHeartRateFormula = 'heuristicAgeBased';
-        }
+        $restingHeartRateFormula = $input->array('restingHeartRateFormula')
+            ?? $input->string('restingHeartRateFormula')
+            ?? $input->int('restingHeartRateFormula')
+            ?? 'heuristicAgeBased';
 
         $athleteBirthDate = AthleteBirthDate::fromString($birthday);
-        $gender = $data['gender'] ?? null;
 
         return new self(
-            appSubTitle: AppSubTitle::fromOptionalString($data['appSubTitle'] ?? null),
-            profilePictureUrl: ProfilePictureUrl::fromOptionalString(is_string($data['profilePictureUrl'] ?? null) ? $data['profilePictureUrl'] : null),
+            profilePictureUrl: ProfilePictureUrl::fromOptionalString($input->string('profilePictureUrl')),
             athlete: Athlete::create(
                 athleteId: substr(hash('sha256', sprintf('%s|%s|%s', $firstName, $lastName, $athleteBirthDate->format('Y-m-d'))), 0, 12),
                 birthDate: $athleteBirthDate,
                 firstName: $firstName,
                 lastName: $lastName,
-                gender: $gender,
+                gender: $input->string('gender'),
                 maxHeartRateFormula: new MaxHeartRateFormulas()->determineFormula($maxHeartRateFormula),
                 restingHeartRateFormula: new RestingHeartRateFormulas()->determineFormula($restingHeartRateFormula),
             ),
-            heartRateZoneConfiguration: HeartRateZoneConfiguration::fromArray($data['heartRateZones'] ?? []),
-            ftpHistory: FtpHistory::fromArray($data['ftpHistory'] ?? []),
+            heartRateZoneConfiguration: HeartRateZoneConfiguration::fromArray($input->array('heartRateZones') ?? []),
         );
-    }
-
-    public function getAppSubTitle(): ?AppSubTitle
-    {
-        return $this->appSubTitle;
     }
 
     public function getProfilePictureUrl(): ?ProfilePictureUrl
@@ -95,10 +84,5 @@ final readonly class GeneralSettings
     public function getHeartRateZoneConfiguration(): HeartRateZoneConfiguration
     {
         return $this->heartRateZoneConfiguration;
-    }
-
-    public function getFtpHistory(): FtpHistory
-    {
-        return $this->ftpHistory;
     }
 }

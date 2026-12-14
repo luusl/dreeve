@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests;
 
 use App\Domain\Import\ImportMode;
@@ -68,6 +70,8 @@ abstract class ContainerTestCase extends KernelTestCase
 
     protected function getConnection(): Connection
     {
+        assert(self::$ourDbalConnection instanceof Connection);
+
         return self::$ourDbalConnection;
     }
 }

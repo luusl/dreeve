@@ -16,6 +16,7 @@ use App\Domain\Activity\SportType\SportType;
 use App\Domain\Activity\Stream\StreamType;
 use App\Domain\Activity\WorldType;
 use App\Domain\Import\SupportedFileExtension;
+use App\Domain\Media\MediaItemIds;
 use App\Infrastructure\Measurement\Length\Kilometer;
 use App\Infrastructure\Measurement\Length\Meter;
 use App\Infrastructure\Measurement\Velocity\MetersPerSecond;
@@ -55,8 +56,9 @@ final readonly class TcxFileParser implements ActivityFileParser
             throw new CouldNotParseActivityFile(message: sprintf('No <Activity> found in "%s"', $file->getPath()->getFilename()), activityFile: $file);
         }
 
-        $sportType = SportTypeName::tryResolve((string) $activityXml['Sport']) ?? SportType::WORKOUT;
+        $sportType = SportTypeName::fromString((string) $activityXml['Sport'])->toSportType() ?? SportType::WORKOUT;
         $deviceName = $this->stringChild($activityXml->Creator, 'Name');
+        $notes = trim($this->stringChild($activityXml, 'Notes') ?? '');
 
         [$laps, $streams, $startTimestamp] = $this->parseLapsAndStreams($activityXml);
 
@@ -100,9 +102,10 @@ final readonly class TcxFileParser implements ActivityFileParser
             importSource: ImportSource::TCX_FILE,
             externalReferenceId: ExternalReferenceId::fromString($file->getPath()->getFilename()),
             name: ActivityName::from($startDateTime, $sportType),
-            description: null,
+            description: '' !== $notes ? $notes : null,
             distance: Kilometer::from(round($activityLaps->sum(static fn (ActivityLap $lap): float => $lap->getDistance()->toFloat()) / 1000, 3)),
             elevation: Meter::from(round($activityLaps->sum(static fn (ActivityLap $lap): float => $lap->getElevationDifference()->toFloat()))),
+            descent: Meter::from(round(StreamMath::descent($streams[StreamType::ALTITUDE->value]))),
             startingCoordinate: StreamMath::firstCoordinate($streams),
             calories: $this->sumCalories($activityXml),
             kilojoules: null,
@@ -117,8 +120,7 @@ final readonly class TcxFileParser implements ActivityFileParser
             elapsedTimeInSeconds: (int) $activityLaps->sum(static fn (ActivityLap $lap): int => $lap->getElapsedTimeInSeconds()),
             deviceName: $deviceName,
             connectedSensors: null,
-            totalImageCount: 0,
-            localImagePaths: [],
+            mediaItemIds: MediaItemIds::empty(),
             polyline: StreamMath::encodePolyline($streams),
             routeGeography: RouteGeography::create([]),
             weather: null,
@@ -126,6 +128,8 @@ final readonly class TcxFileParser implements ActivityFileParser
             isCommute: false,
             isGroupActivity: false,
             workoutType: null,
+            workoutRpe: null,
+            workoutFeel: null,
         );
 
         return ParsedActivityFile::create(
@@ -183,7 +187,7 @@ final readonly class TcxFileParser implements ActivityFileParser
                     $distance = $this->floatChild($trackpoint, 'DistanceMeters');
                     $lapDistances[] = $distance;
 
-                    $streams[StreamType::TIME->value][] = (null !== $time && null !== $startTimestamp) ? $time - $startTimestamp : null;
+                    $streams[StreamType::TIME->value][] = null !== $time ? $time - $startTimestamp : null;
                     $streams[StreamType::DISTANCE->value][] = $distance;
                     $streams[StreamType::ALTITUDE->value][] = $altitude;
 

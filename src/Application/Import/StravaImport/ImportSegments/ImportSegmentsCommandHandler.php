@@ -4,27 +4,23 @@ declare(strict_types=1);
 
 namespace App\Application\Import\StravaImport\ImportSegments;
 
+use App\Domain\Import\Lock\ImportDataLock;
 use App\Domain\Segment\SegmentRepository;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Strava\RateLimit\StravaRateLimitHasBeenReached;
 use App\Domain\Strava\Strava;
+use App\Domain\Strava\StravaApiRequestFailed;
 use App\Infrastructure\CQRS\Command\Command;
 use App\Infrastructure\CQRS\Command\CommandHandler;
-use App\Infrastructure\DependencyInjection\Mutex\WithMutex;
-use App\Infrastructure\Mutex\LockName;
-use App\Infrastructure\Mutex\Mutex;
 use App\Infrastructure\ValueObject\Geography\EncodedPolyline;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
 
-#[WithMutex(lockName: LockName::IMPORT_DATA)]
 final readonly class ImportSegmentsCommandHandler implements CommandHandler
 {
     public function __construct(
         private SegmentRepository $segmentRepository,
         private SettingsRepository $settingsRepository,
         private Strava $strava,
-        private Mutex $mutex,
+        private ImportDataLock $importDataLock,
     ) {
     }
 
@@ -46,7 +42,7 @@ final readonly class ImportSegmentsCommandHandler implements CommandHandler
             $segment = $this->segmentRepository->find($segmentId);
             try {
                 $stravaSegment = $this->strava->getSegment($segmentId);
-                $this->mutex->heartbeat();
+                $this->importDataLock->heartbeat();
 
                 $segment = $segment
                     ->withPolyline(
@@ -70,8 +66,8 @@ final readonly class ImportSegmentsCommandHandler implements CommandHandler
                 $command->getOutput()->writeln(sprintf('<error>%s</error>', $exception->getMessage()));
 
                 return;
-            } catch (ClientException|RequestException $exception) {
-                if (404 === $exception->getResponse()?->getStatusCode()) {
+            } catch (StravaApiRequestFailed $exception) {
+                if (404 === $exception->getStatusCode()) {
                     // Segment does not exist anymore. Mark as imported.
                     $this->segmentRepository->update($segment->flagDetailsAsImported());
                 }

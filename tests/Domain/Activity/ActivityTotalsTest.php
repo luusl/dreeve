@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Activity;
 
 use App\Domain\Activity\ActivityTotals;
@@ -13,7 +15,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ActivityTotalsTest extends ContainerTestCase
 {
-    #[DataProvider(methodName: 'provideFirstActivityStartDates')]
+    #[DataProvider('provideFirstActivityStartDates')]
     public function testGetTotalDaysSinceFirstActivity(string $expectedResult, string $firstActivityStartDate, string $now): void
     {
         $this->assertEquals(
@@ -45,7 +47,7 @@ class ActivityTotalsTest extends ContainerTestCase
     public function testItExposesTheTotalsItWasGiven(): void
     {
         $activityTotals = $this->activityTotals(
-            firstActivityStartDate: SerializableDateTime::fromString('2023-11-24'),
+            firstActivityStartDate: SerializableDateTime::fromString('2023-11-01'),
             now: SerializableDateTime::fromString('2023-11-25'),
         );
 
@@ -53,9 +55,12 @@ class ActivityTotalsTest extends ContainerTestCase
         $this->assertEquals(Meter::from(500), $activityTotals->getElevation());
         $this->assertEquals(300, $activityTotals->getCalories());
         $this->assertEquals(10, $activityTotals->getTotalActivities());
-        $this->assertEquals(2, $activityTotals->getMovingTimeInHours());
+        $this->assertEquals(36, $activityTotals->getMovingTimeInHours());
+        $this->assertSame('36h', $activityTotals->getMovingTimeFormatted());
         $this->assertEquals(7, $activityTotals->getTotalDaysOfWorkingOut());
-        $this->assertEquals(Kilometer::from(1000), $activityTotals->getDailyAverage());
+        $this->assertSame('1h 30m', $activityTotals->getDailyAverage());
+        $this->assertSame('9h', $activityTotals->getWeeklyAverage());
+        $this->assertSame('36h', $activityTotals->getMonthlyAverage());
     }
 
     private function activityTotals(
@@ -68,9 +73,10 @@ class ActivityTotalsTest extends ContainerTestCase
                 totalDistance: Kilometer::from(1000),
                 totalElevation: Meter::from(500),
                 totalCalories: 300,
-                totalMovingTimeInSeconds: 7200,
+                totalMovingTimeInSeconds: 129600,
                 totalDaysOfWorkingOut: 7,
                 firstActivityStartDate: $firstActivityStartDate,
+                lastActivityStartDate: null,
             ),
             now: $now ?? SerializableDateTime::fromString('2023-11-25'),
             translator: $this->getContainer()->get(TranslatorInterface::class),

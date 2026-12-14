@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Activity;
 
 use App\Domain\Activity\ActivityId;
@@ -66,6 +68,9 @@ class SportTypeBasedActivityTypeRepositoryTest extends ContainerTestCase
         );
     }
 
+    /**
+     * @param list<SportType> $sportTypesSortingOrder
+     */
     private function sportTypeRepositoryFor(array $sportTypesSortingOrder): DbalSportTypeRepository
     {
         $settingsRepository = $this->getContainer()->get(SettingsRepository::class);

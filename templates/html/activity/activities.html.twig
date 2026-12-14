@@ -44,38 +44,12 @@
                                 {% include 'html/data-table/filter/zwift-world.html.twig' with {zwiftWorlds: zwiftWorlds} only %}
                             {% endif %}
                             {% if gears|length > 0 %}
-                                <div class="filter-dropdown">
-                                    {% include 'html/data-table/filter/dropdown-button.html.twig' with {buttonId: 'dropdownGearsButton', dropdownId: 'dropdownGears', label: "Gear"|trans} only %}
-                                    <div id="dropdownGears" class="divide-y divide-gray-100">
-                                        <ul aria-labelledby="dropdownGearsButton">
-                                            {% for gear in gears %}
-                                                <li>
-                                                    <div>
-                                                        <input type="radio" id="{{ gear.getId() }}" data-dataTable-filter="gear" name="gear" value="{{ gear.getId() }}" class="peer" />
-                                                        <label for="{{ gear.getId() }}">
-                                                            <span>{{ gear.getName() }}</span>
-                                                        </label>
-                                                        <a href="#" data-datatable-filter-clear="gear">{{ "clear"|trans }}</a>
-                                                    </div>
-                                                </li>
-                                            {% endfor %}
-                                            <li>
-                                                <div>
-                                                    <input type="radio" id="gear-none" data-dataTable-filter="gear" name="gear" value="gear-none" class="peer" />
-                                                    <label for="gear-none">
-                                                        <span>{{ "Unspecified"|trans }}</span>
-                                                    </label>
-                                                    <a href="#" data-datatable-filter-clear="gear">{{ "clear"|trans }}</a>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
+                                {% include 'html/data-table/filter/gear.html.twig' with {gears: gears} only %}
                             {% endif %}
                             {% if devices|length > 0 %}
                                 <div class="filter-dropdown">
                                     {% include 'html/data-table/filter/dropdown-button.html.twig' with {buttonId: 'dropdownDevicesButton', dropdownId: 'dropdownDevices', label: "Device"|trans} only %}
-                                    <div id="dropdownDevices" class="divide-y divide-gray-100">
+                                    <div id="dropdownDevices" popover="auto" data-dropdown-panel class="divide-y divide-gray-100">
                                         <ul aria-labelledby="dropdownDevicesButton">
                                             {% for device in devices %}
                                                 <li>
@@ -103,7 +77,7 @@
                             {% endif %}
                             <div class="filter-dropdown">
                                 {% include 'html/data-table/filter/dropdown-button.html.twig' with {buttonId: 'distanceElevationButton', dropdownId: 'dropdownDistanceElevation', label: "Distance & Elevation"|trans} only %}
-                                <div id="dropdownDistanceElevation">
+                                <div id="dropdownDistanceElevation" popover="auto" data-dropdown-panel>
                                     <div class="p-3 flex flex-col gap-y-2">
                                         {% include 'html/data-table/filter/range.html.twig' with {name: 'distance', label: "Distance"|trans, icon: 'distance', unit: renderUnitSymbol('distance')} only %}
                                         {% include 'html/data-table/filter/range.html.twig' with {name: 'elevation', label: "Elevation"|trans, icon: 'elevation', unit: renderUnitSymbol('elevation')} only %}
@@ -118,7 +92,7 @@
                                 {{ svg('columns') }}
                                 <span class="sr-only">{{ "Columns"|trans }}</span>
                             </button>
-                            <div id="dropdownColumns" class="divide-y divide-gray-100">
+                            <div id="dropdownColumns" popover="auto" data-dropdown-panel class="divide-y divide-gray-100">
                                 <ul aria-labelledby="dropdownColumnsButton" data-dataTable-columns></ul>
                                 <div class="p-3">
                                     <a href="#" class="text-primary text-sm underline" data-dataTable-columns-reset>{{ "Show all columns"|trans }}</a>
@@ -243,7 +217,7 @@
                         <tr class="clusterize-loading">
                             <td colspan="100">
                                 <div>
-                                    {% include 'html/loader.html.twig' with {modifier: 'loader--sm'} %}
+                                    {% include 'html/component/loader.html.twig' with {modifier: 'loader--sm'} %}
                                 </div>
                             </td>
                         </tr>

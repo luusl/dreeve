@@ -44,7 +44,7 @@ abstract class Collection implements \Countable, \IteratorAggregate, \JsonSerial
     {
         $this->guardItemIsInstanceOfItemClassName($item);
 
-        return \in_array($item, $this->items);
+        return array_any($this->items, static fn (mixed $existingItem): bool => $existingItem == $item);
     }
 
     /**
@@ -99,8 +99,8 @@ abstract class Collection implements \Countable, \IteratorAggregate, \JsonSerial
     {
         $this->guardItemIsInstanceOfItemClassName($itemTobeReplacedWith);
 
-        $index = array_search($itemToReplace, $this->items);
-        if (false === $index) {
+        $index = array_find_key($this->items, static fn (mixed $existingItem): bool => $existingItem == $itemToReplace);
+        if (null === $index) {
             throw new \InvalidArgumentException('Could not replace item, item not found in collection');
         }
 
@@ -149,15 +149,7 @@ abstract class Collection implements \Countable, \IteratorAggregate, \JsonSerial
      */
     public function getFirst(): mixed
     {
-        if ($this->isEmpty()) {
-            return null;
-        }
-
-        $items = $this->toArray();
-        /** @var T $item */
-        $item = reset($items);
-
-        return $item;
+        return array_first($this->items);
     }
 
     /**
@@ -165,15 +157,7 @@ abstract class Collection implements \Countable, \IteratorAggregate, \JsonSerial
      */
     public function getLast(): mixed
     {
-        if ($this->isEmpty()) {
-            return null;
-        }
-
-        $items = $this->toArray();
-        /** @var T $item */
-        $item = end($items);
-
-        return $item;
+        return array_last($this->items);
     }
 
     /**

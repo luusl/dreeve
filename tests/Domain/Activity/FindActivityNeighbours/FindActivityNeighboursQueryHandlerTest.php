@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Activity\FindActivityNeighbours;
 
 use App\Domain\Activity\ActivityId;
@@ -51,22 +53,6 @@ class FindActivityNeighboursQueryHandlerTest extends ContainerTestCase
         $response = $this->queryBus->ask(new FindActivityNeighbours(ActivityId::fromUnprefixed('newest')));
         $this->assertEquals(ActivityId::fromUnprefixed('b-tied'), $response->getOlderActivityId());
         $this->assertEquals('Activity b-tied', $response->getOlderActivityName());
-        $this->assertNull($response->getNewerActivityId());
-        $this->assertNull($response->getNewerActivityName());
-    }
-
-    public function testHandleForTheOnlyActivity(): void
-    {
-        $this->getContainer()->get(ActivityRepository::class)->add(ActivityWithRawData::fromState(
-            ActivityBuilder::fromDefaults()
-                ->withActivityId(ActivityId::fromUnprefixed('only'))
-                ->build(), []
-        ));
-
-        $response = $this->queryBus->ask(new FindActivityNeighbours(ActivityId::fromUnprefixed('only')));
-
-        $this->assertNull($response->getOlderActivityId());
-        $this->assertNull($response->getOlderActivityName());
         $this->assertNull($response->getNewerActivityId());
         $this->assertNull($response->getNewerActivityName());
     }

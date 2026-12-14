@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Application\Import\CalculateActivityMetrics\Pipeline;
 
 use App\Application\Import\CalculateActivityMetrics\Pipeline\CalculateActivitySplits;
@@ -64,6 +66,9 @@ class CalculateActivitySplitsTest extends ContainerTestCase
         $this->assertSame('', (string) $output);
     }
 
+    /**
+     * @return iterable<string, array{SportType, ImportSource, ?int}>
+     */
     public static function provideActivitiesWithoutSplits(): iterable
     {
         yield 'imported from strava' => [SportType::RUN, ImportSource::STRAVA_API, 2500];

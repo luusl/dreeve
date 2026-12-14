@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Settings;
 
 use App\Domain\Settings\SettingsGroup;
@@ -29,7 +31,7 @@ class SettingsInvalidateCacheTagsListenerTest extends ContainerTestCase
             );
         }
 
-        $this->settingsRepository->saveGroup($updatedGroup, ['some' => 'setting']);
+        $this->settingsRepository->saveGroup($updatedGroup, []);
 
         $updatedGroupIsCrossCutting = in_array(
             RootCacheTag::forSettingsGroup($updatedGroup),

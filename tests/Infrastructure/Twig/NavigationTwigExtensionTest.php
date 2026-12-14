@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Infrastructure\Twig;
 
 use App\Domain\Activity\ActivityIdRepository;
@@ -14,14 +16,16 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 class NavigationTwigExtensionTest extends TestCase
 {
+    /**
+     * @param array<string, bool> $rules
+     */
     #[DataProvider('provideRules')]
     public function testItShouldDetermineWhetherNavItemIsActive(
         string $currentPath,
         array $rules,
         bool $expected,
     ): void {
-        $requestStack = new RequestStack();
-        $requestStack->push(Request::create($currentPath));
+        $requestStack = new RequestStack([Request::create($currentPath)]);
 
         self::assertSame(
             $expected,
@@ -35,6 +39,9 @@ class NavigationTwigExtensionTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{string, array<string, bool>, bool}>
+     */
     public static function provideRules(): iterable
     {
         yield 'exact match' => ['/admin', ['/admin' => true], true];
@@ -93,6 +100,9 @@ class NavigationTwigExtensionTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{ImportMode, int, int, bool}>
+     */
     public static function provideSegmentManagementAvailability(): iterable
     {
         yield 'never in Strava API mode' => [ImportMode::STRAVA_API, 1, 1, false];

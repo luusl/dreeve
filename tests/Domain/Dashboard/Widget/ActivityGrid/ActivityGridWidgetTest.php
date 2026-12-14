@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Domain\Dashboard\Widget\ActivityGrid;
 
 use App\Domain\Dashboard\InvalidDashboardLayout;
@@ -12,13 +14,16 @@ class ActivityGridWidgetTest extends ContainerTestCase
 {
     private ActivityGridWidget $widget;
 
-    #[DataProvider(methodName: 'provideInvalidConfig')]
+    #[DataProvider('provideInvalidConfig')]
     public function testGuardValidConfigurationItShouldThrow(WidgetConfiguration $config, string $expectedException): void
     {
         $this->expectExceptionObject(new InvalidDashboardLayout($expectedException));
         $this->widget->guardValidConfiguration($config);
     }
 
+    /**
+     * @return iterable<string, array{WidgetConfiguration, string}>
+     */
     public static function provideInvalidConfig(): iterable
     {
         $config = WidgetConfiguration::empty();
@@ -40,6 +45,8 @@ class ActivityGridWidgetTest extends ContainerTestCase
     #[\Override]
     protected function setUp(): void
     {
+        parent::setUp();
+
         $this->widget = $this->getContainer()->get(ActivityGridWidget::class);
     }
 }

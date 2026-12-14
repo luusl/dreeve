@@ -9,12 +9,11 @@ use App\Domain\Activity\Stream\ActivityStreamRepository;
 use App\Domain\Activity\Stream\ActivityStreams;
 use App\Domain\Activity\Stream\StreamType;
 use App\Domain\Strava\Strava;
+use App\Domain\Strava\StravaApiRequestFailed;
 use App\Infrastructure\Time\Clock\Clock;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
-#[AsTaggedItem(priority: 90)]
+#[AsTaggedItem(after: InitializeActivity::class)]
 final readonly class FetchActivityStreams implements ActivityImportStep
 {
     public function __construct(
@@ -35,8 +34,8 @@ final readonly class FetchActivityStreams implements ActivityImportStep
 
         try {
             $stravaStreams = $this->strava->getAllActivityStreams($activityId);
-        } catch (ClientException|RequestException $exception) {
-            if (404 === $exception->getResponse()?->getStatusCode()) {
+        } catch (StravaApiRequestFailed $exception) {
+            if (404 === $exception->getStatusCode()) {
                 // Streams do not exist for this activity.
                 return $context->withStreamsWereImported();
             }
@@ -58,7 +57,7 @@ final readonly class FetchActivityStreams implements ActivityImportStep
                 activityId: $activityId,
                 streamType: $streamType,
                 streamData: $stravaStream['data'],
-                createdOn: $this->clock->getCurrentDateTimeImmutable(),
+                createdOn: $this->clock->now(),
             ));
         }
 
