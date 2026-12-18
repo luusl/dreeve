@@ -90,6 +90,7 @@ Components: Komponenten
 'Consider reducing load': 'Belastungsreduzierung in Erwägung ziehen'
 Consistency: Konstanz
 Copied: kopiert
+Copy: Copy
 'Copy link': 'Link kopieren'
 Cost: Kosten
 'Could not determine your location': 'Standortfeststellung nicht möglich'
@@ -706,6 +707,7 @@ per: pro
 'per hour': 'pro Stunde'
 'reached Eddington number {number}': 'erreichte Eddington Zahl {number}'
 rpm: U/min
+'since {date}': 'since {date}'
 to: mit
 total: gesamt
 watts: Watt

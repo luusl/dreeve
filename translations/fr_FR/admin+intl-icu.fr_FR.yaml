@@ -371,9 +371,13 @@ Notifications: Notifications
 'Notify when an import was successful': "Notifier lorsqu'un import a réussi"
 'Number of activities to display': "Nombre d'activités à afficher"
 'Number of challenges to display': 'Nombre de défis à afficher'
+'Number of days to display': 'Number of days to display'
 'Number of milestones to display': 'Nombre de jalons à afficher'
+'Number of months to display': 'Number of months to display'
 'Number of new activities to process per import': 'Nombre de nouvelles activités à traiter par import'
 'Number of tasks to display': 'Nombre de tâches à afficher'
+'Number of weeks to display': 'Number of weeks to display'
+'Number of years to display': 'Number of years to display'
 'Number of widgets of this type you already have configured.': 'Nombre de widgets de ce type déjà configurés.'
 'Only available with: {providers}.': 'Only available with: {providers}.'
 'Only show activities with a map': 'Afficher uniquement les activités avec une carte'
@@ -418,7 +422,7 @@ Radius: Rayon
 'Redirect URI': 'Redirect URI'
 'Register maintenance': 'Enregistrer une maintenance'
 'Register this URL as the redirect URI with your identity provider.': 'Register this URL as the redirect URI with your identity provider.'
-'Remember me for 7 days': 'Se souvenir de moi pendant 7 jours'
+'Remember me for {days} days': 'Se souvenir de moi pendant {days} jours'
 Remove: Supprimer
 'Remove Eddington': 'Retirer Eddington'
 'Remove action': "Retirer l'action"
@@ -498,7 +502,6 @@ Settings: Paramètres
 'Short date format': 'Format de date court'
 'Shortcuts a user can pick in the workout assistant. Do not prefix the command with a slash.': "Raccourcis qu'un utilisateur peut choisir dans l'assistant d'entraînement. Ne préfixez pas la commande par une barre oblique."
 'Show in dashboard widget': 'Afficher dans le widget du tableau de bord'
-'Show last X years by default': 'Afficher les X dernières années par défaut'
 'Show options': 'Voir les options'
 'Show password': 'Voir le mot de passe'
 'Showing {first} - {last} of {total}': 'Affichage de {first} à {last} sur {total}'
