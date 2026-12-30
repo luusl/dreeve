@@ -8,6 +8,7 @@ use App\Domain\Activity\DeleteActivities\DeleteActivities;
 use App\Domain\Gear\AddGear\AddGear;
 use App\Domain\Gear\Maintenance\UpdateGearMaintenanceConfig\UpdateGearMaintenanceConfig;
 use App\Domain\Import\UploadActivityFile\UploadActivityFile;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ProvidesCommandNameTest extends TestCase
@@ -19,7 +20,7 @@ class ProvidesCommandNameTest extends TestCase
      *
      * @param class-string<\App\Infrastructure\CQRS\Command\Deserialize\DeserializableCommand> $command
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('provideCommands')]
+    #[DataProvider('provideCommands')]
     public function testItDerivesTheCommandName(string $command, string $expectedName): void
     {
         $this->assertSame($expectedName, $command::getCommandName());

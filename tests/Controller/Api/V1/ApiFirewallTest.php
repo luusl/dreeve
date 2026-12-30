@@ -11,6 +11,7 @@ use App\Infrastructure\Security\Token\McpToken;
 use App\Infrastructure\Security\Visitor;
 use App\Infrastructure\Serialization\Json;
 use App\Tests\Controller\ControllerWebTestCase;
+use Monolog\Level;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -78,11 +79,31 @@ class ApiFirewallTest extends ControllerWebTestCase
         $this->assertStringContainsString('text/html', (string) $this->client->getResponse()->headers->get('Content-Type'));
     }
 
-    public function testItDoesNotStartASession(): void
+    public function testItDoesNotStartASessionOrLogAnAcceptedToken(): void
     {
         $this->client->request('GET', '/api/v1/status', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token]);
 
+        $this->assertResponseIsSuccessful();
         $this->assertSame([], $this->client->getResponse()->headers->getCookies());
+        $this->assertSame([], $this->getContainer()->get('monolog.handler.login_attempts')->getRecords());
+    }
+
+    public function testItLogsARejectedToken(): void
+    {
+        $rejectedToken = 'drv_'.str_repeat('a', 64);
+
+        $this->client->request('GET', '/api/v1/status', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$rejectedToken]);
+
+        [$record] = $this->getContainer()->get('monolog.handler.login_attempts')->getRecords();
+        $this->assertSame(Level::Warning, $record->level);
+        $this->assertSame([
+            'method' => 'token',
+            'username' => null,
+            'ip' => '127.0.0.1',
+            'user_agent' => 'Symfony BrowserKit',
+            'reason' => 'Invalid credentials.',
+        ], $record->context);
+        $this->assertStringNotContainsString($rejectedToken, Json::encode($record->toArray()));
     }
 
     public function testItDoesNotLeakTheApiUserIntoTheNextRequest(): void

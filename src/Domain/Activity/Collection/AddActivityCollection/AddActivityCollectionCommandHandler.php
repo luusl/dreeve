@@ -39,6 +39,7 @@ final readonly class AddActivityCollectionCommandHandler implements CommandHandl
             name: $command->getName(),
             description: $command->getDescription(),
             type: $command->getType(),
+            raceDistance: $command->getRaceDistance(),
             activityIds: $command->getActivityIds(),
             coverMediaItemId: $coverMediaItemId,
             useRouteMapAsCover: $command->useRouteMapAsCover(),

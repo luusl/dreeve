@@ -138,10 +138,10 @@ Configured: Configuré
 'Continues to next rule': 'Continue vers la règle suivante'
 'Copy this API key': 'Copiez cette clé API'
 'Copy this MCP key': 'Copiez cette clé MCP'
-'Creates a backup of the database and storage files in the backups folder.': 'Crée une sauvegarde de la base de données et des fichiers de stockage dans le dossier des sauvegardes.'
 'Cover image': 'Image de couverture'
 'Create collection': 'Créer une collection'
 'Created on': 'Créée le'
+'Creates a backup of the database and storage files in the backups folder.': 'Crée une sauvegarde de la base de données et des fichiers de stockage dans le dossier des sauvegardes.'
 'Cron expression': 'Expression Cron'
 "Cron expression specifying when the action should run, e.g. '0 14 * * *' runs every day at 14:00. See crontab.guru for help.": "Expression Cron définissant comment l'action doit s'executer, par exemple '0 14 * * *' s'execute chaque jour a 14h00. Se reporter à crontab.guru pour de l'aide."
 Custom: Personnalisé
@@ -181,6 +181,7 @@ Done: Fait
 'Drag to reorder': 'Glisser pour réorganiser'
 'Drag to set the order in which sport types are displayed throughout the app.': "Faites glisser pour définir l'ordre d'affichage des types de sport dans toute l'application."
 Duplicate: Dupliquer
+'Duplicate segment': 'Duplicate segment'
 Duration: Durée
 'Each data point sums everything logged in the preceding number of days.': 'Chaque point additionne tout ce qui a été enregistré sur le nombre de jours précédents.'
 'Each period ends when the next one starts.': 'Chaque période se termine au début de la suivante.'
@@ -231,6 +232,7 @@ Filename: 'Nom du fichier'
 Filter: Filtre
 'First name': Prénom
 'Fixed value': 'Valeur Fixe'
+'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.': 'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.'
 Friday: Vendredi
 From: Origine
 'Gear "{gearId}" is attached to one of your components, but does not exist. It will be ignored.': 'Le matériel "{gearId}" est attaché à l''un de vos composants, mais n''existe pas. Il sera ignoré.'
@@ -249,6 +251,7 @@ General: Géneral
 'Group activities into trips and events, and they will appear here.': 'Regroupez des activités en voyages et événements, et ils apparaîtront ici.'
 'Group activity': 'Activité de groupe'
 'Has images': 'Avec images'
+'Has missing data': 'Has missing data'
 'Heatmap style': 'Heatmap style'
 'Heatmap viewport': 'Heatmap viewport'
 'Hide photos for sport types': 'Masquer les photos pour les types de sport'
@@ -300,10 +303,11 @@ Latitude: Latitude
 'Local backup': 'Sauvegarde locale'
 Locale: Langue
 'Locate by time': "Localiser par l'heure"
-'Locating...': 'Localisation en cours...'
+Locating...: 'Localisation en cours...'
 'Location set': 'Lieu défini'
 Log: Journal
 'Log maintenance': 'Enregistrer une maintenance'
+'Login attempts': 'Login attempts'
 Logs: Journaux
 'Long date format': 'Format de date long'
 Longitude: Longitude
@@ -362,13 +366,14 @@ Monday: Lundi
 'No suggestions found.': 'Aucune suggestion trouvée.'
 'No unit': "Pas d'unité"
 'Normal date format': 'Format de date normal'
+'Not configured': 'Not configured'
 'Not configured, API access is disabled': "Non configuré, l'accès à l'API est désactivé"
 'Not configured, MCP server is disabled': 'Non configuré, le serveur MCP est désactivé'
 'Not fitted': 'Non monté'
 Notes: Notes
 'Notification services': 'Services de notifications'
 Notifications: Notifications
-'Notify when an import was successful': "Notifier lorsqu'un import a réussi"
+'Notify me when an import has run': 'Notify me when an import has run'
 'Number of activities to display': "Nombre d'activités à afficher"
 'Number of challenges to display': 'Nombre de défis à afficher'
 'Number of days to display': 'Nombre de jours à afficher'
@@ -377,8 +382,8 @@ Notifications: Notifications
 'Number of new activities to process per import': 'Nombre de nouvelles activités à traiter par import'
 'Number of tasks to display': 'Nombre de tâches à afficher'
 'Number of weeks to display': 'Nombre de semaines à afficher'
-'Number of years to display': "Nombre d'années à afficher"
 'Number of widgets of this type you already have configured.': 'Nombre de widgets de ce type déjà configurés.'
+'Number of years to display': "Nombre d'années à afficher"
 'Only available with: {providers}.': 'Disponible uniquement avec : {providers}.'
 'Only show activities with a map': 'Afficher uniquement les activités avec une carte'
 'Only the last 512 KB of this log file is shown.': 'Seuls les 512 derniers Ko de ce fichier journal sont affichés.'
@@ -390,6 +395,7 @@ Operator: Operateur
 'Optional subtitle to display in the navbar. Useful for distinguishing between multiple instances of the app. Leave empty to disable.': "Sous-titre optionnel à afficher dans la barre de navigation. Utile pour distinguer plusieurs instances de l'application. Laissez vide pour désactiver."
 'Optional. Any activity recorded before this date will not be imported. Leave empty to disable. ⚠️ Changing this after activities have been imported will delete activities recorded before this date.': "Optionnel. Aucune activité enregistrée avant cette date ne sera importée. Laissez vide pour désactiver. ⚠️ Modifier cette valeur après l'import d'activités supprimera les activités enregistrées avant cette date."
 'Optional. Leave empty to always apply this goal.': 'Optionnel. Laissez vide pour toujours appliquer cet objectif.'
+'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.': 'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.'
 'PHP date format documentation': 'documentation du format de date PHP'
 'PHP date format for long dates, e.g. F j, Y renders to January 1, 2025.': 'Format de date PHP pour les dates longues. Par ex. F j, Y affiche January 1, 2025.'
 'PHP date format for normal dates, e.g. d-m-Y renders to 01-01-2025.': 'Format de date PHP pour les dates normales, par ex. d-m-Y donne 01-01-2025.'
@@ -414,6 +420,7 @@ Places: Lieux
 Provider: Fournisseur
 Queued: 'En attente'
 Queueing...: 'Mise en attente...'
+'Race distance': 'Race distance'
 Radius: Rayon
 'Recording device': "Appareil d'enregistrement"
 'Recording device management': "Gestion des appareils d'enregistrement"
@@ -471,6 +478,7 @@ Security: Securité
 'Segments will appear here once you create them from one of your activities.': "Les segments apparaîtront ici une fois créés à partir de l'une de vos activités."
 'Select a component first...': "Sélectionnez d'abord un composant..."
 'Select a component…': 'Sélectionnez un composant…'
+'Select a sport type…': 'Select a sport type…'
 'Select all': 'Tout sélectionner'
 'Select at least one activity.': 'Sélectionnez au moins une activité.'
 'Select at least one rule.': 'Sélectionnez au moins une règle.'
@@ -482,7 +490,7 @@ Security: Securité
 'Select sensors': 'Selectionner des capteurs'
 'Select sport types': 'Sélectionner les types de sport'
 'Select the serviced gear…': 'Sélectionnez le matériel entretenu…'
-'Sends a notification after every successful import.': 'Envoie une notification après chaque import réussi.'
+'Sends a notification after every import.': 'Sends a notification after every import.'
 'Sends a notification when a new app version is available. Requires a configured notification service.': "Envoie une notification lorsqu'une nouvelle version de l'application est disponible. Nécessite un service de notification configuré."
 'Sends a notification when gear maintenance is due. Requires a configured notification service.': "Envoie une notification lorsqu'une maintenance du matériel est due. Nécessite un service de notification configuré."
 Sensors: Capteurs
@@ -543,7 +551,7 @@ Success: Succès
 'Suggest with AI': "Suggérer avec l'IA"
 Suggested: Suggéré
 'Suggested trips': 'Voyages suggérés'
-'Suggesting...': 'Recherche de suggestions...'
+Suggesting...: 'Recherche de suggestions...'
 "Suggestions based on your activities that aren't in a collection yet.": "Suggestions basées sur vos activités qui ne font pas encore partie d'une collection."
 Sunday: Dimanche
 'Supported types': 'Types pris en charge'
@@ -659,6 +667,7 @@ Weigh-ins: Pesées
 'When enabled, activities without a route, like indoor rides, are left out.': 'Si activé, les activités sans parcours, comme les sorties en intérieur, sont exclues.'
 "When enabled, gear marked as retired is skipped. Its components won't increase usage and no maintenance is tracked for them.": "Si activé, le matériel décommissionné est ignoré. L'utilisation de ses composants n'augmente plus et aucune maintenance n'est suivie pour eux."
 'When set, requests to the admin panel from any other IP address are rejected.': 'Si défini, les requêtes vers le panneau admin provenant de toute autre adresse IP sont rejetées.'
+'Where the activity started, use one of city, state or country': 'Where the activity started, use one of city, state or country'
 "Without a cover image, the first photo of the collection's activities is used.": 'Sans image de couverture, la première photo des activités de la collection est utilisée.'
 'Workout type': "Type d'entraînement"
 'You can add it back to your dashboard again later.': 'Vous pourrez le rajouter à votre tableau de bord plus tard.'
@@ -694,7 +703,7 @@ exactly: exactement
 'exactly at': 'exactement à'
 ftp: ftp
 'greater than': 'supérieur à'
-'high': élevée
+high: élevée
 'hours used': "heures d'utilisation"
 is: est
 'is none of': "n'est aucun de"
@@ -702,9 +711,9 @@ is: est
 'is one of': 'est un de'
 'kilometers used': 'kilomètres parcourus'
 'less than': 'moins que'
-'low': faible
+low: faible
 'max {max} MB each': 'max {max} Mo chacun'
-'medium': moyenne
+medium: moyenne
 'miles used': 'miles parcourus'
 minutes: minutes
 'on': le

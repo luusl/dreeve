@@ -10,6 +10,7 @@ use App\Infrastructure\Config\ManagedMode;
 use App\Infrastructure\Daemon\Cron\CronAction;
 use App\Infrastructure\Daemon\Cron\CronActionId;
 use App\Infrastructure\Daemon\Cron\InvalidCronConfig;
+use Cron\CronExpression;
 use PHPUnit\Framework\TestCase;
 
 class DaemonSettingsTest extends TestCase
@@ -42,7 +43,7 @@ class DaemonSettingsTest extends TestCase
             [
                 CronAction::create(
                     id: CronActionId::RUN_STRAVA_IMPORT,
-                    expression: new \Cron\CronExpression('0 3 * * *'),
+                    expression: new CronExpression('0 3 * * *'),
                 ),
             ],
             $settings->getConfiguredCronActions()->forDaemon(

@@ -1,0 +1,129 @@
+{% extends "html/activity/collection/collection--type--generic.html.twig" %}
+
+{% block headerDetails %}
+    {% autoescape false %}
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-600 mt-2">
+            <span class="inline-flex items-center gap-1.5">
+                {{ svg('calendar', 'size-3.5', 'text-gray-400') }}
+                {{ activityCollectionWithActivities.getStartDate()|formatDate('normal') }}
+                {% if activityCollectionWithActivities.getNumberOfDays() > 1 %}
+                    - {{ activityCollectionWithActivities.getEndDate()|formatDate('normal') }}
+                {% endif %}
+            </span>
+        </div>
+    {% endautoescape %}
+{% endblock %}
+
+{% block stats %}
+    {% autoescape false %}
+        {% include 'html/activity/collection/_race-stats.html.twig' with {activityCollectionWithActivities: activityCollectionWithActivities, gridClasses: 'grid-cols-2 md:grid-cols-4 mt-4'} only %}
+    {% endautoescape %}
+{% endblock %}
+
+{% block activities %}
+    {% autoescape false %}
+        {% set fastestActivityId = activityCollectionWithActivities.getFastestActivity().getId() %}
+        {% set raceDistance = activityCollectionWithActivities.getActivityCollection().getRaceDistance() %}
+        {% if raceHistoryChart %}
+            <div class="min-w-0 p-4 bg-white border border-gray-200 rounded-lg shadow-xs">
+                <h3 class="text-lg font-semibold mb-2">{{ "History"|trans }}</h3>
+                <div class="h-72" data-echarts-options='{{ raceHistoryChart|e('html_attr') }}'></div>
+            </div>
+        {% endif %}
+        <details open class="group/section p-4 bg-white border border-gray-200 rounded-lg shadow-xs">
+            <summary class="list-none cursor-pointer flex items-center justify-between select-none">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-semibold">{{ "Results"|trans }}</h3>
+                    <span class="text-xs font-medium text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{{ activityCollectionWithActivities.getActivities()|length }}</span>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3 text-gray-400 transition-transform group-open/section:rotate-180" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m1 1 4 4 4-4"/>
+                </svg>
+            </summary>
+            <div class="mt-4 relative overflow-x-auto">
+                <table class="data-table" data-sortable-table>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="narrow" data-dataTable-sort="start-date">
+                            <div class="flex items-center justify-center">
+                                {{ "Date"|trans }}
+                                {{ svg('sorting-icon') }}
+                            </div>
+                        </th>
+                        <th scope="col" class="text-left narrow">{{ "Activity"|trans }}</th>
+                        {% if not raceDistance %}
+                            <th scope="col" data-dataTable-sort="distance">
+                                <div class="flex items-center justify-center">
+                                    {{ "Distance"|trans }}
+                                    {{ svg('sorting-icon') }}
+                                </div>
+                            </th>
+                        {% endif %}
+                        <th scope="col" data-dataTable-sort="elapsed-time">
+                            <div class="flex items-center justify-center">
+                                {{ "Time"|trans }}
+                                {{ svg('sorting-icon') }}
+                            </div>
+                        </th>
+                        <th scope="col" data-dataTable-sort="speed">
+                            <div class="flex items-center justify-center">
+                                {% if activityCollectionWithActivities.getActivities().getFirst().getSportType().getVelocityUnit().isPace() %}{{ "Pace"|trans }}{% else %}{{ "Speed"|trans }}{% endif %}
+                                {{ svg('sorting-icon') }}
+                            </div>
+                        </th>
+                        <th scope="col" data-dataTable-sort="heart-rate">
+                            <div class="flex items-center justify-center">
+                                {{ "HR"|trans }}
+                                {{ svg('sorting-icon') }}
+                            </div>
+                        </th>
+                        <th scope="col" data-dataTable-sort="elevation">
+                            <div class="flex items-center justify-center">
+                                {{ "Elevation"|trans }}
+                                {{ svg('sorting-icon') }}
+                            </div>
+                        </th>
+                        <th scope="col">{{ "Weather"|trans }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for activity in activityCollectionWithActivities.getActivities().reverse() %}
+                        {% set sortValues = activity.getSortables()|merge({
+                            'speed': activityCollectionWithActivities.getActivityCollection().getAverageSpeedFor(activity).toFloat(),
+                        }) %}
+                        <tr data-sort-values="{{ sortValues|json_encode|e('html_attr') }}">
+                            <td class="narrow whitespace-nowrap">
+                                {{ activity.getStartDate()|formatDate() }}
+                            </td>
+                            <td class="narrow truncate">
+                                {{ activity|activityLink(ellipses: 180) }}
+                            </td>
+                            {% if not raceDistance %}
+                                <td>
+                                    {{ activity.getDistance()|renderMeasurement(activity.getSportType().getActivityType().getDistancePrecision()) }}
+                                </td>
+                            {% endif %}
+                            <td{% if activity.getId() == fastestActivityId %} class="font-bold text-primary"{% endif %}>
+                                {{ activity.getElapsedTimeFormatted() }}
+                            </td>
+                            <td>
+                                {{ activity.getSportType().getVelocityUnit().convert(activityCollectionWithActivities.getActivityCollection().getAverageSpeedFor(activity))|renderVelocity }}
+                            </td>
+                            <td>
+                                {{ activity.getAverageHeartRate() ?? '-' }}
+                            </td>
+                            <td>
+                                {{ activity.getElevation()|renderMeasurement(0) }}
+                            </td>
+                            <td>
+                                {% set weather = activity.getWeather() %}
+                                {{ weather ? weather.getWeatherCodeDescription() ~ ', ' ~ weather.getTemperatureInCelsius()|renderMeasurement(0) : '-' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    {% endautoescape %}
+{% endblock %}

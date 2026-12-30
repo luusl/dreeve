@@ -48,6 +48,16 @@ final readonly class ActivityLap implements SupportsAITooling
         private Meter $elevationDifference,
         #[ORM\Column(type: Types::INTEGER, nullable: true)]
         private ?int $averageHeartRate,
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        private ?int $maxHeartRate,
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        private ?int $averagePower,
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        private ?int $maxPower,
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        private ?int $averageCadence,
+        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        private ?int $maxCadence,
     ) {
     }
 
@@ -65,6 +75,11 @@ final readonly class ActivityLap implements SupportsAITooling
         MetersPerSecond $maxSpeed,
         Meter $elevationDifference,
         ?int $averageHeartRate,
+        ?int $maxHeartRate,
+        ?int $averagePower,
+        ?int $maxPower,
+        ?int $averageCadence,
+        ?int $maxCadence,
     ): self {
         return new self(
             lapId: $lapId,
@@ -80,6 +95,11 @@ final readonly class ActivityLap implements SupportsAITooling
             maxSpeed: $maxSpeed,
             elevationDifference: $elevationDifference,
             averageHeartRate: $averageHeartRate,
+            maxHeartRate: $maxHeartRate,
+            averagePower: $averagePower,
+            maxPower: $maxPower,
+            averageCadence: $averageCadence,
+            maxCadence: $maxCadence,
         );
     }
 
@@ -97,6 +117,11 @@ final readonly class ActivityLap implements SupportsAITooling
         MetersPerSecond $maxSpeed,
         Meter $elevationDifference,
         ?int $averageHeartRate,
+        ?int $maxHeartRate,
+        ?int $averagePower,
+        ?int $maxPower,
+        ?int $averageCadence,
+        ?int $maxCadence,
     ): self {
         return new self(
             lapId: $lapId,
@@ -112,7 +137,19 @@ final readonly class ActivityLap implements SupportsAITooling
             maxSpeed: $maxSpeed,
             elevationDifference: $elevationDifference,
             averageHeartRate: $averageHeartRate,
+            maxHeartRate: $maxHeartRate,
+            averagePower: $averagePower,
+            maxPower: $maxPower,
+            averageCadence: $averageCadence,
+            maxCadence: $maxCadence,
         );
+    }
+
+    public function withActivityId(ActivityId $activityId): self
+    {
+        return clone ($this, [
+            'activityId' => $activityId,
+        ]);
     }
 
     public function getLapId(): ActivityLapId
@@ -223,6 +260,31 @@ final readonly class ActivityLap implements SupportsAITooling
         return $this->averageHeartRate;
     }
 
+    public function getMaxHeartRate(): ?int
+    {
+        return $this->maxHeartRate;
+    }
+
+    public function getAveragePower(): ?int
+    {
+        return $this->averagePower;
+    }
+
+    public function getMaxPower(): ?int
+    {
+        return $this->maxPower;
+    }
+
+    public function getAverageCadence(): ?int
+    {
+        return $this->averageCadence;
+    }
+
+    public function getMaxCadence(): ?int
+    {
+        return $this->maxCadence;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -238,6 +300,11 @@ final readonly class ActivityLap implements SupportsAITooling
             'maxSpeedInMetersPerSecond' => $this->getMaxSpeed(),
             'elevationDifferenceInMeter' => $this->getElevationDifference(),
             'averageHeartRate' => $this->getAverageHeartRate(),
+            'averagePowerInWatts' => $this->getAveragePower(),
+            'maxPowerInWatts' => $this->getMaxPower(),
+            'averageCadence' => $this->getAverageCadence(),
+            'maxCadence' => $this->getMaxCadence(),
+            'maxHeartRate' => $this->getMaxHeartRate(),
         ];
     }
 }

@@ -82,6 +82,15 @@ final class ActivityCollectionWithActivities
         ]);
     }
 
+    public function getFastestActivity(): Activity
+    {
+        $fastestTime = $this->activities->min(static fn (Activity $activity): int => $activity->getElapsedTimeInSeconds());
+        $activity = $this->activities->find(static fn (Activity $activity): bool => $activity->getElapsedTimeInSeconds() === $fastestTime);
+        assert($activity instanceof Activity);
+
+        return $activity;
+    }
+
     public function getStartDate(): SerializableDateTime
     {
         $activity = $this->activities->getFirst();
@@ -140,6 +149,22 @@ final class ActivityCollectionWithActivities
     public function getElapsedTime(): Seconds
     {
         return Seconds::from($this->activities->sum(static fn (Activity $activity): int => $activity->getElapsedTimeInSeconds()));
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    public function getSortables(): array
+    {
+        return [
+            'name' => mb_strtolower($this->activityCollection->getName()),
+            'type' => $this->activityCollection->getType()->value,
+            'start-date' => $this->getStartDate()->getTimestamp(),
+            'days' => $this->getNumberOfDays(),
+            'activities' => count($this->activities),
+            'distance' => (int) ($this->getDistance()->toFloat() * 1000),
+            'elevation' => (int) $this->getElevation()->toFloat(),
+        ];
     }
 
     /**

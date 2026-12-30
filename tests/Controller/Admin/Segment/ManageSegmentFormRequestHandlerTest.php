@@ -9,6 +9,7 @@ use App\Domain\Segment\SegmentId;
 use App\Domain\Segment\SegmentRepository;
 use App\Domain\Segment\SegmentType;
 use App\Infrastructure\Serialization\Json;
+use App\Infrastructure\ValueObject\Geography\EncodedPolyline;
 use App\Infrastructure\ValueObject\String\Name;
 use App\Tests\Controller\Admin\AdminWebTestCase;
 use App\Tests\Domain\Segment\SegmentBuilder;
@@ -79,8 +80,42 @@ class ManageSegmentFormRequestHandlerTest extends AdminWebTestCase
         $this->assertCount(1, $form->filter('input[name="isFavourite"][checked]'));
         $this->assertSame($expectedRedirect, $form->attr('data-redirect'));
         $this->assertSame($expectedRedirect, $crawler->filter('a[aria-label="Close"]')->attr('href'));
-        $this->assertSame($expectedRedirect, $crawler->filter('.btn--secondary')->attr('href'));
+        $this->assertSame($expectedRedirect, $form->filter('a.btn--secondary')->last()->attr('href'));
+        $this->assertSame('/admin/segments/segment-1/duplicate', $form->filter('a.btn--secondary.me-auto')->attr('href'));
         $this->assertSame('/admin/segments/segment-1/delete', $form->filter('a.btn--danger')->attr('href'));
+    }
+
+    public function testRendersTheDuplicateFormPrefilledWithTheSegment(): void
+    {
+        $this->withImportMode(ImportMode::FILES);
+        $this->getContainer()->get(SegmentRepository::class)->add(SegmentBuilder::fromDefaults()
+            ->withSegmentId(SegmentId::fromUnprefixed('1'))
+            ->withName(Name::fromString('Kwaremont'))
+            ->withIsFavourite(true)
+            ->withType(SegmentType::CUSTOM)
+            ->withPolyline(EncodedPolyline::fromString('_p~iF~ps|U_ulLnnqC_mqNvxq`@'))
+            ->build());
+        $this->client->loginUser($this->adminUser());
+
+        $crawler = $this->client->request('GET', '/admin/segments/segment-1/duplicate');
+
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->filter('form[data-dispatch-command="duplicate-segment"]');
+        $this->assertCount(1, $form);
+        $this->assertSame('segment-1', $form->filter('input[name="segmentId"]')->attr('value'));
+        $this->assertSame('Kwaremont (copy)', $form->filter('input[name="name"]')->attr('value'));
+        $this->assertCount(1, $form->filter('input[name="isFavourite"][checked]'));
+        $this->assertCount(0, $form->filter('select[name="sportType"] option[selected]'));
+        $this->assertCount(1, $form->filter('select[name="sportType"] option[value="Run"]'));
+        $this->assertCount(1, $form->filter('select[name="sportType"] option[value="Handcycle"]'));
+        $this->assertCount(0, $form->filter('select[name="sportType"] option[value="Ride"]'));
+        $this->assertCount(0, $form->filter('select[name="sportType"] option[value="GravelRide"]'));
+        $this->assertStringContainsString('For cycling, running and walking, the segment also matches every other sport type in the same group', $form->filter('p.description')->text());
+        $this->assertCount(1, $crawler->filter('head link[rel="stylesheet"][href*="libraries/leaflet/leaflet.min.css"]'));
+        $this->assertStringContainsString('leafletConfig: {"polylineColor"', $crawler->filter('body script:not([src])')->text());
+        $map = Json::decode((string) $form->filter('[data-leaflet]')->attr('data-leaflet'));
+        $this->assertSame('/api/internal/segments/segment-1/polylines', $map['polylineUrl']);
+        $this->assertArrayNotHasKey('interactive', $map);
     }
 
     #[DataProvider('provideRedirectToQueryParams')]
@@ -138,6 +173,9 @@ class ManageSegmentFormRequestHandlerTest extends AdminWebTestCase
     {
         yield 'editing a Strava segment' => [ImportMode::FILES, SegmentType::IMPORTED, '/admin/segments/segment-1/edit'];
         yield 'editing an unknown segment' => [ImportMode::FILES, SegmentType::CUSTOM, '/admin/segments/segment-2/edit'];
+        yield 'duplicating a Strava segment' => [ImportMode::FILES, SegmentType::IMPORTED, '/admin/segments/segment-1/duplicate'];
+        yield 'duplicating an unknown segment' => [ImportMode::FILES, SegmentType::CUSTOM, '/admin/segments/segment-2/duplicate'];
+        yield 'duplicating in Strava API mode' => [ImportMode::STRAVA_API, SegmentType::CUSTOM, '/admin/segments/segment-1/duplicate'];
         yield 'deleting an unknown segment' => [ImportMode::FILES, SegmentType::CUSTOM, '/admin/segments/segment-2/delete'];
         yield 'editing in Strava API mode' => [ImportMode::STRAVA_API, SegmentType::CUSTOM, '/admin/segments/segment-1/edit'];
         yield 'deleting in Strava API mode' => [ImportMode::STRAVA_API, SegmentType::CUSTOM, '/admin/segments/segment-1/delete'];

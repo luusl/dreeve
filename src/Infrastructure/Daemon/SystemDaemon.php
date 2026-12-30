@@ -19,6 +19,7 @@ use App\Infrastructure\Daemon\Process\DaemonProcessType;
 use App\Infrastructure\Time\Clock\Clock;
 use React\EventLoop\Loop;
 use React\Promise\PromiseInterface;
+use WyriHaximus\React\Cron;
 use WyriHaximus\React\Cron\Action;
 
 use function React\Promise\resolve;
@@ -128,7 +129,7 @@ final class SystemDaemon implements Daemon
             $output[] = sprintf('<info> - %s: %s</info>', $job['key'], $job['expression']);
         }
 
-        \WyriHaximus\React\Cron::create(...$actions)->on('error', function (\Throwable $throwable): void {
+        Cron::create(...$actions)->on('error', function (\Throwable $throwable): void {
             $this->getConsoleOutput()->writeln(sprintf('<error>%s</error>', $throwable->getMessage()));
         });
 

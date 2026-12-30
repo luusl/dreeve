@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Import\FileParser;
 
+use App\Domain\Activity\Math;
 use App\Domain\Activity\Stream\StreamType;
 use App\Infrastructure\ValueObject\Geography\Coordinate;
 use App\Infrastructure\ValueObject\Geography\GeoMath;
@@ -57,33 +58,10 @@ final readonly class StreamMath
      */
     public static function descent(array $altitudes): float
     {
-        $altitudes = array_values(array_filter($altitudes, static fn (?float $altitude): bool => null !== $altitude));
-        $count = count($altitudes);
-        if (0 === $count) {
-            return 0.0;
-        }
-
-        $prefixSums = [0.0];
-        foreach ($altitudes as $index => $altitude) {
-            $prefixSums[$index + 1] = $prefixSums[$index] + $altitude;
-        }
-
-        $maxRadius = intdiv(self::ELEVATION_SMOOTHING_WINDOW, 2);
-        $descent = 0.0;
-        $reference = $altitudes[0];
-        for ($index = 0; $index < $count; ++$index) {
-            $radius = min($maxRadius, $index, $count - 1 - $index);
-            $smoothed = ($prefixSums[$index + $radius + 1] - $prefixSums[$index - $radius]) / (2 * $radius + 1);
-
-            if ($smoothed - $reference >= self::ELEVATION_GAIN_THRESHOLD_IN_METERS) {
-                $reference = $smoothed;
-            } elseif ($reference - $smoothed >= self::ELEVATION_GAIN_THRESHOLD_IN_METERS) {
-                $descent += $reference - $smoothed;
-                $reference = $smoothed;
-            }
-        }
-
-        return $descent;
+        return self::elevationGain(array_map(
+            static fn (?float $altitude): ?float => null === $altitude ? null : -$altitude,
+            $altitudes,
+        ));
     }
 
     /**
@@ -107,6 +85,18 @@ final readonly class StreamMath
         }
 
         return $active;
+    }
+
+    /**
+     * @param list<?int> $heartRates
+     */
+    public static function averageHeartRateWithoutDropouts(array $heartRates, ?int $reportedAverage): ?int
+    {
+        if ($reportedAverage > 0 && !in_array(0, $heartRates, true)) {
+            return $reportedAverage;
+        }
+
+        return Math::average(array_filter($heartRates));
     }
 
     /**

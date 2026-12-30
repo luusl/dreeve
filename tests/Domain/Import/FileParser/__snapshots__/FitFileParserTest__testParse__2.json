@@ -12,6 +12,11 @@
         "maxAverageSpeed": 5,
         "maxSpeed": 6,
         "elevationDifference": 10,
-        "averageHeartRate": 125
+        "averageHeartRate": 125,
+        "maxHeartRate": 140,
+        "averagePower": 205,
+        "maxPower": 300,
+        "averageCadence": 82,
+        "maxCadence": 96
     }
 ]

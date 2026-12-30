@@ -9,6 +9,7 @@ import initLeafletMaps from "./features/maps/map-manager";
 import initTabs from "./components/tabs";
 import LazyLoad from "../libraries/lazyload.min";
 import initDataTables from "./features/data-table/data-table-manager";
+import {initSortableTables} from "./features/data-table/sortable-table";
 import initFullscreen from "./components/fullscreen";
 import initCopyToClipboard from "./components/copy-to-clipboard";
 import initLightGalleries from "./components/light-gallery";
@@ -42,6 +43,7 @@ const initElements = (rootNode) => {
     initPopovers(rootNode);
 
     initDataTables(rootNode);
+    initSortableTables(rootNode);
     chartManager.init(rootNode, isDarkModeEnabled());
     initLeafletMaps(rootNode);
     initFullscreen(rootNode);

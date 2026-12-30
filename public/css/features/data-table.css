@@ -72,6 +72,53 @@ table.data-table {
     }
 }
 
+table.data-table .detailed-cell {
+    @apply hidden;
+}
+
+[data-dataTable-view="detailed"] table.data-table {
+    &, thead, tbody, tr {
+        @apply block w-full;
+    }
+
+    thead {
+        tr {
+            @apply flex flex-nowrap overflow-x-auto scrollbar-thin;
+
+            th {
+                @apply shrink-0;
+            }
+        }
+    }
+
+    thead th:not([data-dataTable-detailed]),
+    tfoot {
+        @apply hidden;
+    }
+
+    tbody {
+        tr.clusterize-keep-parity {
+            @apply hidden;
+        }
+
+        tr:has(> .detailed-cell) {
+            @apply h-32 xl:h-28;
+
+            > td:not(.detailed-cell) {
+                @apply hidden;
+            }
+
+            > .detailed-cell {
+                @apply block px-2 py-1.5;
+            }
+        }
+    }
+}
+
+[data-dataTable-view="detailed"] .filter-dropdown:has([data-dataTable-columns]) {
+    @apply hidden;
+}
+
 .scroll-area:has(> table.data-table) {
     container-type: inline-size;
 }

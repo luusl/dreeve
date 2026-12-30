@@ -39,6 +39,7 @@ Attempts: Attempts
 Aug: Aug
 Average: Átlag
 'Average gradient': 'Átlagos lejtés'
+'Average heart rate': 'Average heart rate'
 'Avg distance': 'Avg distance'
 'Avg gradient': 'Átl. emelkedő'
 'Avg pace': 'Átl. tempó'
@@ -55,6 +56,7 @@ Best: Legjobb
 'Best effort': 'Legjobb teljesítmény'
 'Best efforts': 'Legjobb teljesítmények'
 'Best efforts for {sportType}': 'Legjobb teljesítmények ({sportType})'
+'Best time': 'Best time'
 'Bike light': Kerékpárlámpa
 'Bike radar': Kerékpárradar
 Boxing: Boxing
@@ -72,6 +74,7 @@ Canoeing: Kenuzás
 'Challenge consistency': 'Kihívás következetesség'
 Challenges: Kihívások
 'Chronic Training Load (Fitness) - 42-day exponentially weighted average of your daily training load. Represents long-term training adaptation.': 'Krónikus edzésterhelés (Fitnesz) – a napi edzésterhelés 42 napos exponenciálisan súlyozott átlaga. A hosszú távú edzésadaptációt mutatja.'
+Clear: Clear
 'Clear all filters': 'Összes szűrő törlése'
 'Clear chat': 'Chat törlése'
 Close: Close
@@ -81,6 +84,7 @@ Columns: Oszlopok
 Commute: Ingázás
 Commutes: Ingázások
 'Commutes only': 'Csak ingázások'
+'Compact list': 'Compact list'
 Compare: Összehasonlítás
 'Compare to': 'Összehasonlítás:'
 'Completed {threshold} activities': '{threshold} tevékenység teljesítve'
@@ -107,6 +111,7 @@ Dark: Dark
 Dashboard: Irányítópult
 Date: Dátum
 Day: Nap
+Days: Days
 'Days away': 'Days away'
 'Days completed': 'Days completed'
 'Days needed': 'Szükséges napok'
@@ -116,6 +121,7 @@ Dec: Dec
 'Decreased compared to yesterday': 'Csökkent a tegnapihoz képest'
 Density: Sűrűség
 Descent: Descent
+'Detailed list': 'Detailed list'
 Details: Részletek
 Device: Eszköz
 'Disc Golf': 'Disc Golf'
@@ -171,8 +177,8 @@ Feb: Febr
 Feel: Feel
 'Filling up the bottles...': 'Kulacsok feltöltése...'
 'Filter on KOM segments': 'Szűrés KOM szegmensekre'
-'Filter on country': 'Szűrés országra'
 'Filter on starred segments': 'Szűrés csillagozott szegmensekre'
+Filters: Filters
 'First activity in {countryName}': 'Első tevékenység {countryName} országban'
 'First-ever activity recorded': 'Első rögzített tevékenység'
 Firsts: Elsők
@@ -259,6 +265,7 @@ Lap: Kör
 Lifetime: 'Teljes időszak'
 Light: Light
 'Light fatigue with good readiness. A great balance for quality training or longer efforts': 'Enyhe fáradtság jó készenléti állapottal. Kiváló egyensúly a minőségi edzéshez vagy hosszabb erőfeszítésekhez'
+'List view': 'List view'
 Load: Terhelés
 'Load (CTL/ATL)': 'Terhelés (CTL/ATL)'
 Loading...: Betöltés...
@@ -380,6 +387,9 @@ Previous: Előző
 Progress: Progress
 'Purchase price': Vételár
 Race: Verseny
+'Race distance': 'Race distance'
+'Race time': 'Race time'
+Races: Races
 'Racquet & Paddle Sports': 'Ütős sportok'
 'Racquet Ball': 'Squash labda'
 Rank: Helyezés
@@ -400,10 +410,13 @@ Recent: Legutóbbi
 'Recovery forecast': 'Regenerációs előrejelzés'
 'Reduced carbon emission by commuting': 'Csökkentett szén-dioxid kibocsátás ingázással'
 'Register maintenance': 'Karbantartás rögzítése'
+'Remove filter': 'Remove filter'
+Reset: Reset
 'Rest Days': Pihenőnapok
 'Rest days': Pihenőnapok
 'Rest days in last 7 days': 'Pihenőnapok az utolsó 7 napban'
 'Rest days vs. active days': 'Pihenőnapok vs. aktív napok'
+Results: Results
 Retired: Retired
 Rewind: Visszatekintő
 'Rewind comparisons are only available on larger screens.': 'A visszatekintő összehasonlítások csak nagyobb képernyőkön érhetők el.'
@@ -432,6 +445,9 @@ Shifting: Váltás
 'Show information': 'Információ megjelenítése'
 'Show my location': 'Show my location'
 'Show photos': 'Show photos'
+'Show {numberOfResults} photos': 'Show {numberOfResults} photos'
+'Show {numberOfResults} results': 'Show {numberOfResults} results'
+'Show {numberOfResults} routes': 'Show {numberOfResults} routes'
 'Shows how your TSB (Form) and A:C Ratio will recover over time if you take complete rest days.': 'Megmutatja, hogyan fog a TSB (Forma) és az A:C arány idővel helyreállni, ha teljes pihenőnapokat tartasz.'
 'Similar activities': 'Hasonló tevékenységek'
 "Since I began working out {numberOfDaysAgo} ago on {startDate}, I've logged {totalDaysOfWorkingOut} active days of training and adventure.": 'Mióta {numberOfDaysAgo} ezelőtt, {startDate} napon elkezdtem edzeni, {totalDaysOfWorkingOut} aktív edzés- és kalandnapot rögzítettem.'
@@ -576,6 +592,7 @@ Thinking...: Gondolkodás...
 'This week': 'Ez a hét'
 Thu: Cs
 Thu.: Csüt.
+Tiles: Tiles
 'Tiles visited for the first time in this activity': 'Tiles visited for the first time in this activity'
 Time: Idő
 'Time in gear': 'Idő a felszereléssel'
@@ -603,6 +620,7 @@ Title: Cím
 Trip: Trip
 Tue: K
 Tue.: Kedd
+Type: Type
 'Unchanged compared to yesterday': 'Változatlan a tegnapihoz képest'
 Unspecified: Meghatározatlan
 'Upcoming maintenance': 'Közelgő karbantartás'
@@ -682,7 +700,6 @@ activities: tevékenységek
 and: és
 avg: átl
 bpm: bpm
-clear: törlés
 compare: összehasonlítás
 countries: ország
 day(s): nap(ok)

@@ -39,6 +39,7 @@ Attempts: Intentos
 Aug: Ago
 Average: Media
 'Average gradient': 'Pendiente media'
+'Average heart rate': 'Average heart rate'
 'Avg distance': 'Distancia media'
 'Avg gradient': 'Pendiente media'
 'Avg pace': 'Ritmo medio'
@@ -55,6 +56,7 @@ Best: Mejor
 'Best effort': 'Mejor esfuerzo'
 'Best efforts': 'Mejores esfuerzos'
 'Best efforts for {sportType}': 'Mejores esfuerzos para {sportType}'
+'Best time': 'Best time'
 'Bike light': 'Luz de bicicleta'
 'Bike radar': 'Radar de bicicleta'
 Boxing: Boxeo
@@ -72,6 +74,7 @@ Canoeing: Piragüismo
 'Challenge consistency': 'Consistencia en los retos'
 Challenges: Retos
 'Chronic Training Load (Fitness) - 42-day exponentially weighted average of your daily training load. Represents long-term training adaptation.': 'Carga de entrenamiento crónica (Forma física) - Media móvil ponderada exponencialmente a 42 días de tu carga de entrenamiento diaria. Representa la adaptación al entrenamiento a largo plazo.'
+Clear: Clear
 'Clear all filters': 'Borrar todos los filtros'
 'Clear chat': 'Borrar chat'
 Close: Cerrar
@@ -81,6 +84,7 @@ Columns: Columnas
 Commute: Desplazamiento
 Commutes: Desplazamientos
 'Commutes only': 'Solo desplazamientos'
+'Compact list': 'Compact list'
 Compare: Comparar
 'Compare to': 'Comparar con'
 'Completed {threshold} activities': 'Completadas {threshold} actividades'
@@ -107,6 +111,7 @@ Dark: Oscuro
 Dashboard: 'Panel de control'
 Date: Fecha
 Day: Día
+Days: Days
 'Days away': 'Días fuera'
 'Days completed': 'Días completados'
 'Days needed': 'Días necesarios'
@@ -116,6 +121,7 @@ Dec: Dic
 'Decreased compared to yesterday': 'Disminuyó en comparación con ayer'
 Density: Densidad
 Descent: Descenso
+'Detailed list': 'Detailed list'
 Details: Detalles
 Device: Dispositivo
 'Disc Golf': 'Disc Golf'
@@ -171,8 +177,8 @@ Feb: Feb
 Feel: Sensación
 'Filling up the bottles...': 'Llenando los bidones...'
 'Filter on KOM segments': 'Filtrar por segmentos KOM'
-'Filter on country': 'Filtrar por país'
 'Filter on starred segments': 'Filtrar por segmentos destacados'
+Filters: Filters
 'First activity in {countryName}': 'Primera actividad en {countryName}'
 'First-ever activity recorded': 'Primera actividad registrada'
 Firsts: 'Primeros logros'
@@ -259,6 +265,7 @@ Lap: Vuelta
 Lifetime: 'Toda la vida'
 Light: Claro
 'Light fatigue with good readiness. A great balance for quality training or longer efforts': 'Fatiga leve con buena disposición. Un gran equilibrio para el entrenamiento de calidad o esfuerzos más largos'
+'List view': 'List view'
 Load: Carga
 'Load (CTL/ATL)': 'Carga (CTL/ATL)'
 Loading...: Cargando...
@@ -380,6 +387,9 @@ Previous: Anterior
 Progress: Progreso
 'Purchase price': 'Precio de compra'
 Race: Carrera
+'Race distance': 'Race distance'
+'Race time': 'Race time'
+Races: Races
 'Racquet & Paddle Sports': 'Deportes de raqueta y pala'
 'Racquet Ball': Racquetball
 Rank: Clasificación
@@ -400,10 +410,13 @@ Recent: Reciente
 'Recovery forecast': 'Pronóstico de recuperación'
 'Reduced carbon emission by commuting': 'Emisiones de carbono reducidas por desplazamientos'
 'Register maintenance': 'Registrar mantenimiento'
+'Remove filter': 'Remove filter'
+Reset: Reset
 'Rest Days': 'Días de descanso'
 'Rest days': 'Días de descanso'
 'Rest days in last 7 days': 'Días de descanso en los últimos 7 días'
 'Rest days vs. active days': 'Días de descanso vs. días activos'
+Results: Results
 Retired: Retirado
 Rewind: Rewind
 'Rewind comparisons are only available on larger screens.': 'Las comparativas de Rewind solo están disponibles en pantallas más grandes.'
@@ -432,6 +445,9 @@ Shifting: Cambios
 'Show information': 'Mostrar información'
 'Show my location': 'Mostrar mi ubicación'
 'Show photos': 'Mostrar fotos'
+'Show {numberOfResults} photos': 'Show {numberOfResults} photos'
+'Show {numberOfResults} results': 'Show {numberOfResults} results'
+'Show {numberOfResults} routes': 'Show {numberOfResults} routes'
 'Shows how your TSB (Form) and A:C Ratio will recover over time if you take complete rest days.': 'Muestra cómo se recuperarán tu TSB (Estado de forma) y tu Ratio A:C si te tomas días de descanso completo.'
 'Similar activities': 'Actividades similares'
 "Since I began working out {numberOfDaysAgo} ago on {startDate}, I've logged {totalDaysOfWorkingOut} active days of training and adventure.": 'Desde que empecé a entrenar hace {numberOfDaysAgo} el {startDate}, he registrado {totalDaysOfWorkingOut} días activos de entrenamiento y aventura.'
@@ -576,6 +592,7 @@ Thinking...: Pensando...
 'This week': 'Esta semana'
 Thu: Jue
 Thu.: Jue.
+Tiles: Tiles
 'Tiles visited for the first time in this activity': 'Cuadrículas visitadas por primera vez en esta actividad'
 Time: Tiempo
 'Time in gear': 'Tiempo en equipamiento'
@@ -603,6 +620,7 @@ Title: Título
 Trip: Viaje
 Tue: Mar
 Tue.: Mar.
+Type: Type
 'Unchanged compared to yesterday': 'Sin cambios en comparación con ayer'
 Unspecified: 'No especificado'
 'Upcoming maintenance': 'Próximo mantenimiento'
@@ -682,7 +700,6 @@ activities: actividades
 and: 'y'
 avg: med
 bpm: ppm
-clear: borrar
 compare: comparar
 countries: países
 day(s): día(s)

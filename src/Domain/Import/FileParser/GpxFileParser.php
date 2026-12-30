@@ -125,8 +125,8 @@ final readonly class GpxFileParser implements ActivityFileParser
                 default => null,
             })->toKmPerHour(),
             maxSpeed: MetersPerSecond::fromOptional([] !== $velocities ? max($velocities) : null)->toKmPerHour(),
-            averageHeartRate: Math::average($streams[StreamType::HEART_RATE->value]),
-            maxHeartRate: Math::max($streams[StreamType::HEART_RATE->value]),
+            averageHeartRate: Math::average(array_filter($streams[StreamType::HEART_RATE->value])),
+            maxHeartRate: Math::max(array_filter($streams[StreamType::HEART_RATE->value])),
             averageCadence: Math::average($streams[StreamType::CADENCE->value]),
             movingTimeInSeconds: $movingTimeInSeconds,
             elapsedTimeInSeconds: $elapsedTimeInSeconds,
@@ -348,6 +348,11 @@ final readonly class GpxFileParser implements ActivityFileParser
             maxSpeed: MetersPerSecond::from([] !== $speeds ? max($speeds) : 0.0),
             elevationDifference: Meter::from($elevationGain),
             averageHeartRate: empty($averageHeartRate) ? null : (int) round($averageHeartRate),
+            maxHeartRate: null,
+            averagePower: null,
+            maxPower: null,
+            averageCadence: null,
+            maxCadence: null,
         );
     }
 

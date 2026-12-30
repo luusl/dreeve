@@ -181,6 +181,7 @@ Done: Klaar
 'Drag to reorder': 'Sleep om te herschikken'
 'Drag to set the order in which sport types are displayed throughout the app.': 'Sleep om de volgorde te bepalen waarin sporttypes in de hele app getoond worden.'
 Duplicate: Dupliceren
+'Duplicate segment': 'Duplicate segment'
 Duration: Duur
 'Each data point sums everything logged in the preceding number of days.': 'Elk datapunt telt alles op wat in het voorafgaande aantal dagen gelogd werd.'
 'Each period ends when the next one starts.': 'Each period ends when the next one starts.'
@@ -231,6 +232,7 @@ Filename: Bestandsnaam
 Filter: Filter
 'First name': Voornaam
 'Fixed value': 'Vaste waarde'
+'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.': 'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.'
 Friday: Vrijdag
 From: Van
 'Gear "{gearId}" is attached to one of your components, but does not exist. It will be ignored.': 'Uitrusting "{gearId}" is gekoppeld aan een van je onderdelen, maar bestaat niet. Ze wordt genegeerd.'
@@ -249,6 +251,7 @@ General: Algemeen
 'Group activities into trips and events, and they will appear here.': 'Group activities into trips and events, and they will appear here.'
 'Group activity': Groepsactiviteit
 'Has images': 'Has images'
+'Has missing data': 'Has missing data'
 'Heatmap style': 'Heatmap style'
 'Heatmap viewport': 'Heatmap viewport'
 'Hide photos for sport types': "Foto's verbergen voor sporttypes"
@@ -304,6 +307,7 @@ Locating...: Locating...
 'Location set': 'Location set'
 Log: Log
 'Log maintenance': 'Onderhoud loggen'
+'Login attempts': 'Login attempts'
 Logs: Logs
 'Long date format': 'Long date format'
 Longitude: Lengtegraad
@@ -362,13 +366,14 @@ Monday: Maandag
 'No suggestions found.': 'No suggestions found.'
 'No unit': 'Geen eenheid'
 'Normal date format': 'Normaal datumformaat'
+'Not configured': 'Not configured'
 'Not configured, API access is disabled': 'Not configured, API access is disabled'
 'Not configured, MCP server is disabled': 'Not configured, MCP server is disabled'
 'Not fitted': 'Not fitted'
 Notes: Notes
 'Notification services': Meldingsdiensten
 Notifications: Notifications
-'Notify when an import was successful': 'Melden wanneer een import geslaagd is'
+'Notify me when an import has run': 'Notify me when an import has run'
 'Number of activities to display': 'Aantal te tonen activiteiten'
 'Number of challenges to display': 'Aantal te tonen uitdagingen'
 'Number of days to display': 'Number of days to display'
@@ -390,6 +395,7 @@ Operator: Operator
 'Optional subtitle to display in the navbar. Useful for distinguishing between multiple instances of the app. Leave empty to disable.': 'Optionele ondertitel om in de navigatiebalk te tonen. Handig om meerdere instanties van de app van elkaar te onderscheiden. Laat leeg om uit te schakelen.'
 'Optional. Any activity recorded before this date will not be imported. Leave empty to disable. ⚠️ Changing this after activities have been imported will delete activities recorded before this date.': 'Optioneel. Activiteiten die voor deze datum geregistreerd zijn, worden niet geïmporteerd. Laat leeg om uit te schakelen. ⚠️ Als je dit wijzigt nadat activiteiten geïmporteerd zijn, worden activiteiten van voor deze datum verwijderd.'
 'Optional. Leave empty to always apply this goal.': 'Optioneel. Laat leeg om dit doel altijd toe te passen.'
+'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.': 'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.'
 'PHP date format documentation': 'PHP date format documentation'
 'PHP date format for long dates, e.g. F j, Y renders to January 1, 2025.': 'PHP date format for long dates, e.g. F j, Y renders to January 1, 2025.'
 'PHP date format for normal dates, e.g. d-m-Y renders to 01-01-2025.': 'PHP-datumformaat voor normale datums, bv. d-m-Y wordt 01-01-2025.'
@@ -414,6 +420,7 @@ Places: Places
 Provider: Provider
 Queued: 'In wachtrij'
 Queueing...: 'In wachtrij plaatsen...'
+'Race distance': 'Race distance'
 Radius: Straal
 'Recording device': Registratietoestel
 'Recording device management': 'Beheer registratietoestellen'
@@ -471,6 +478,7 @@ Security: Beveiliging
 'Segments will appear here once you create them from one of your activities.': 'Segments will appear here once you create them from one of your activities.'
 'Select a component first...': 'Selecteer eerst een onderdeel...'
 'Select a component…': 'Selecteer een onderdeel…'
+'Select a sport type…': 'Select a sport type…'
 'Select all': 'Alles selecteren'
 'Select at least one activity.': 'Selecteer minstens één activiteit.'
 'Select at least one rule.': 'Selecteer minstens één regel.'
@@ -482,7 +490,7 @@ Security: Beveiliging
 'Select sensors': 'Sensoren selecteren'
 'Select sport types': 'Sporttypes selecteren'
 'Select the serviced gear…': 'Selecteer de onderhouden uitrusting…'
-'Sends a notification after every successful import.': 'Stuurt een melding na elke geslaagde import.'
+'Sends a notification after every import.': 'Sends a notification after every import.'
 'Sends a notification when a new app version is available. Requires a configured notification service.': 'Stuurt een melding wanneer er een nieuwe versie van de app beschikbaar is. Vereist een geconfigureerde meldingsdienst.'
 'Sends a notification when gear maintenance is due. Requires a configured notification service.': 'Stuurt een melding wanneer onderhoud van uitrusting nodig is. Vereist een geconfigureerde meldingsdienst.'
 Sensors: Sensoren
@@ -659,6 +667,7 @@ Weigh-ins: Weigh-ins
 'When enabled, activities without a route, like indoor rides, are left out.': 'Indien ingeschakeld, worden activiteiten zonder route, zoals indoorritten, weggelaten.'
 "When enabled, gear marked as retired is skipped. Its components won't increase usage and no maintenance is tracked for them.": 'Indien ingeschakeld, wordt uitrusting die buiten gebruik is overgeslagen. Het gebruik van de onderdelen stijgt niet en er wordt geen onderhoud voor bijgehouden.'
 'When set, requests to the admin panel from any other IP address are rejected.': 'Indien ingesteld, worden verzoeken naar het beheerpaneel van elk ander IP-adres geweigerd.'
+'Where the activity started, use one of city, state or country': 'Where the activity started, use one of city, state or country'
 "Without a cover image, the first photo of the collection's activities is used.": "Without a cover image, the first photo of the collection's activities is used."
 'Workout type': 'Type training'
 'You can add it back to your dashboard again later.': 'Je kan hem later opnieuw aan je dashboard toevoegen.'

@@ -1,3 +1,77 @@
+# [v5.9.9](https://github.com/dreeveapp/dreeve/releases/tag/v5.9.9) - 2026-12-30
+
+## New features
+* Duplicate a custom segment to another sport type
+* Add a compact list view to the collections overview
+* Add body weight and weight history to the AI tools and MCP server
+
+## Improvements
+* Sort the activities on collection pages
+* Report failed files in the import notification
+* Include power, cadence and max heart rate in the activity laps AI tool
+* Hide the AI API key in the admin panel
+* Detect the client IP address from the `X-Forwarded-For` header only
+
+## Bug fixes
+* Fix missing heart rate data being counted as 0 bpm in averages and heart rate zones
+* Fix the distance and moving time of imported TCX files with multiple laps being too short
+* Fix custom segments matching activities of unrelated sports
+
+## Technical details
+* ISSUE #3303: Missing heart rate data is counted as 0 bpm in average and zones by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3304
+* TCX import: count the stretch between two laps by @Claniel in https://github.com/dreeveapp/dreeve/pull/3305
+* ISSUE #3302: Add power, cadence and max heart rate to activity laps by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3308
+* ISSUE #3311: Document the Garmin connector's switch to the Personal API by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3312
+* ISSUE #3309: Report failed files in the import notification by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3313
+* ISSUE #3310: List views for collections by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3314
+* ISSUE #3318: Simplify client IP detection behind reverse proxies by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3319
+* ISSUE #3321: Add column sorting to collection, Zwift stats and gear tables by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3322
+* ISSUE #3323: Update symfony/ai packages to 0.15 by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3324
+* Bump web-token/jwt-library from 4.4.0 to 5.0.0 by @dependabot[bot] in https://github.com/dreeveapp/dreeve/pull/3325
+* ISSUE #3327: Docs: generate a secure APP_SECRET before first start and updates by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3328
+* ISSUE #3329: Don't show the AI API key in the admin panel by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3330
+* ISSUE #3331: Remove duplicated elevation and average speed logic in the activity file parsers by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3332
+* ISSUE #3335: Add an AGENTS.md by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3336
+* ISSUE #3333: Expose body weight through the AI tools and MCP server by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3337
+* Translate the remaining Italian strings by @gionn in https://github.com/dreeveapp/dreeve/pull/3339
+* ISSUE #3334: Duplicate a custom segment by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3338
+
+## New Contributors
+* @Claniel made their first contribution in https://github.com/dreeveapp/dreeve/pull/3305
+* @gionn made their first contribution in https://github.com/dreeveapp/dreeve/pull/3339
+
+**Full Changelog**: https://github.com/dreeveapp/dreeve/compare/v5.9.8...v5.9.9
+
+# [v5.9.8](https://github.com/dreeveapp/dreeve/releases/tag/v5.9.8) - 2026-12-26
+
+## New features
+* Add a new activity collection type "Race"
+* Add a detailed view mode to the activities overview
+* Add starting location tokens to the automation rules
+* Keep track of login attempts in a separate log file
+* Add a "Has missing data" filter to the admin activity overview
+
+## Improvements
+* Replace the filter dropdowns with a filter drawer
+* Include normalized power and best power efforts in the activity AI tools
+
+## Bug fixes
+* Fix result counts and totals that were not always updated after filtering
+
+## Technical details
+* ISSUE #3261: Improve filter UX by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3266
+* ISSUE #3263: Add starting location tokens to the automation rules by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3279
+* ISSUE #3278: Detailed activity list with route maps by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3281
+* ISSUE #3280: Log login attempts to a separate log file by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3282
+* ISSUE #3284: Return normalized power and best power efforts from the activity AI tools by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3285
+* ISSUE #3288: New Shoutrrr release available: v0.28.0 by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3289
+* ISSUE #3283: Add race collections by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3290
+* ISSUE #3291: Animated logo by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3292
+* ISSUE #3284: Add a get_activity_time_series AI tool by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3297
+* ISSUE #3299: Support filtering the activity overview on missing data by @robiningelbrecht in https://github.com/dreeveapp/dreeve/pull/3300
+
+**Full Changelog**: https://github.com/dreeveapp/dreeve/compare/v5.9.7...v5.9.8
+
 # [v5.9.7](https://github.com/dreeveapp/dreeve/releases/tag/v5.9.7) - 2026-12-19
 
 > [!WARNING]

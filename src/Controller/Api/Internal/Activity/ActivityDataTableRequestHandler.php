@@ -37,7 +37,7 @@ final readonly class ActivityDataTableRequestHandler
         $render = $this->cacheableRenderer->render(
             cacheability: Cacheability::for(
                 cacheKey: 'activities.data-table',
-                cacheTags: CacheTags::of(RootCacheTag::ACTIVITIES, RootCacheTag::SETTINGS_ATHLETE_WEIGHT),
+                cacheTags: CacheTags::of(RootCacheTag::ACTIVITIES, RootCacheTag::GEAR, RootCacheTag::SETTINGS_ATHLETE_WEIGHT),
             ),
             render: fn (): string => $this->renderFor(),
         );
@@ -62,11 +62,11 @@ final readonly class ActivityDataTableRequestHandler
             $activity = $enrichedActivity->getActivity();
 
             $dataTableRows[] = DataTableRow::create(
-                markup: $rowTemplate->render([
+                markup: trim((string) preg_replace('/\s+/', ' ', $rowTemplate->render([
                     'timeIntervals' => ActivityPowerRepository::TIME_INTERVALS_IN_SECONDS_REDACTED,
                     'activity' => $activity,
                     'enrichedActivity' => $enrichedActivity,
-                ]),
+                ]))),
                 searchables: $activity->getSearchables(),
                 filterables: $activity->getFilterables($unitSystem),
                 sortValues: $enrichedActivity->getSortables(),

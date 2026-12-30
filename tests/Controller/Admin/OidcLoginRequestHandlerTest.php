@@ -16,6 +16,7 @@ use Jose\Component\KeyManagement\JWKFactory;
 use Jose\Component\Signature\Algorithm\ES256;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
+use Monolog\Level;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -54,7 +55,7 @@ class OidcLoginRequestHandlerTest extends AdminWebTestCase
     {
         parent::setUp();
 
-        $this->signingKey = JWKFactory::createECKey('P-256', ['alg' => 'ES256', 'use' => 'sig', 'kid' => 'dreeve-test']);
+        $this->signingKey = new JWKFactory()->ec('P-256', ['alg' => 'ES256', 'use' => 'sig', 'kid' => 'dreeve-test']);
         $this->discoveryDocument = [
             'issuer' => self::ISSUER_URL,
             'authorization_endpoint' => 'https://idp.example.com/application/o/authorize/',
@@ -124,6 +125,11 @@ class OidcLoginRequestHandlerTest extends AdminWebTestCase
 
         $this->client->request('GET', '/admin/login/oidc/callback', ['code' => 'the-code', 'state' => $loginAttempt->getState()]);
         $this->assertResponseRedirects('/admin/upload');
+
+        [$record] = static::getContainer()->get('monolog.handler.login_attempts')->getRecords();
+        $this->assertSame(Level::Info, $record->level);
+        $this->assertSame('single-sign-on', $record->context['method']);
+
         $rememberMeCookie = array_find(
             $this->client->getResponse()->headers->getCookies(),
             fn (Cookie $cookie): bool => 'REMEMBERME' === $cookie->getName(),
@@ -206,6 +212,12 @@ class OidcLoginRequestHandlerTest extends AdminWebTestCase
         $errorLog = static::getContainer()->get('monolog.handler.errors');
         $this->assertFalse($errorLog->hasErrorRecords());
 
+        [$record] = static::getContainer()->get('monolog.handler.login_attempts')->getRecords();
+        $this->assertSame(Level::Warning, $record->level);
+        $this->assertSame('single-sign-on', $record->context['method']);
+        $this->assertNull($record->context['username']);
+        $this->assertSame('You are not allowed to sign in to this admin panel.', $record->context['reason']);
+
         $crawler = $this->client->followRedirect();
         $this->assertStringContainsString('You are not allowed to sign in to this admin panel.', $crawler->filter('.text-red-700')->text());
 
@@ -258,7 +270,7 @@ class OidcLoginRequestHandlerTest extends AdminWebTestCase
 
         $this->idToken = $this->signIdToken(
             $this->validClaims($loginAttempt),
-            JWKFactory::createECKey('P-256', ['alg' => 'ES256', 'use' => 'sig', 'kid' => 'dreeve-test']),
+            new JWKFactory()->ec('P-256', ['alg' => 'ES256', 'use' => 'sig', 'kid' => 'dreeve-test']),
         );
 
         $this->client->request('GET', '/admin/login/oidc/callback', ['code' => 'the-code', 'state' => $loginAttempt->getState()]);
@@ -349,7 +361,6 @@ class OidcLoginRequestHandlerTest extends AdminWebTestCase
     private function signIdToken(array $claims, JWK $key): string
     {
         $jws = new JWSBuilder(new AlgorithmManager([new ES256()]))
-            ->create()
             ->withPayload(Json::encode($claims))
             ->addSignature($key, ['alg' => 'ES256', 'kid' => 'dreeve-test'])
             ->build();

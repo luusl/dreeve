@@ -39,6 +39,7 @@ Attempts: Attempts
 Aug: Ago
 Average: Average
 'Average gradient': 'Average gradient'
+'Average heart rate': 'Average heart rate'
 'Avg distance': 'Avg distance'
 'Avg gradient': 'Avg gradient'
 'Avg pace': 'Avg pace'
@@ -55,6 +56,7 @@ Best: Melhor
 'Best effort': 'Best effort'
 'Best efforts': 'Melhores esforços'
 'Best efforts for {sportType}': 'Melhores esforços para {sportType}'
+'Best time': 'Best time'
 'Bike light': 'Bike light'
 'Bike radar': 'Bike radar'
 Boxing: Boxing
@@ -72,6 +74,7 @@ Canoeing: Canoagem
 'Challenge consistency': 'Consistência nos desafios'
 Challenges: Desafios
 'Chronic Training Load (Fitness) - 42-day exponentially weighted average of your daily training load. Represents long-term training adaptation.': 'Carga de Treino Crónica (Forma) - média ponderada exponencial de 42-dias da carga diária de treino. Representa adaptação ao treino de longo prazo.'
+Clear: Clear
 'Clear all filters': 'Clear all filters'
 'Clear chat': 'Clear chat'
 Close: Close
@@ -81,6 +84,7 @@ Columns: Columns
 Commute: Commute
 Commutes: 'Viagens Escritório'
 'Commutes only': 'Apenas viagens Escritório'
+'Compact list': 'Compact list'
 Compare: Comparar
 'Compare to': 'Comparar com'
 'Completed {threshold} activities': 'Completed {threshold} activities'
@@ -107,6 +111,7 @@ Dark: Dark
 Dashboard: Painel
 Date: Date
 Day: Day
+Days: Days
 'Days away': 'Days away'
 'Days completed': 'Days completed'
 'Days needed': 'Dias necessários'
@@ -116,6 +121,7 @@ Dec: Dez
 'Decreased compared to yesterday': 'Decreased compared to yesterday'
 Density: Density
 Descent: Descent
+'Detailed list': 'Detailed list'
 Details: Details
 Device: Dispositivo
 'Disc Golf': 'Disc Golf'
@@ -171,8 +177,8 @@ Feb: Fev
 Feel: Feel
 'Filling up the bottles...': 'Filling up the bottles...'
 'Filter on KOM segments': 'Filtrar por segmentos KOM'
-'Filter on country': 'Filtrar por país'
 'Filter on starred segments': 'Filtrar por segmentos favoritos'
+Filters: Filters
 'First activity in {countryName}': 'First activity in {countryName}'
 'First-ever activity recorded': 'First-ever activity recorded'
 Firsts: Firsts
@@ -259,6 +265,7 @@ Lap: Volta
 Lifetime: Lifetime
 Light: Light
 'Light fatigue with good readiness. A great balance for quality training or longer efforts': 'Light fatigue with good readiness. A great balance for quality training or longer efforts'
+'List view': 'List view'
 Load: Load
 'Load (CTL/ATL)': 'Carga (CTL/ATL)'
 Loading...: 'A carregar...'
@@ -380,6 +387,9 @@ Previous: Previous
 Progress: Progress
 'Purchase price': 'Purchase price'
 Race: Corrida
+'Race distance': 'Race distance'
+'Race time': 'Race time'
+Races: Races
 'Racquet & Paddle Sports': 'Desportos de Raquete e Padel'
 'Racquet Ball': Racquetball
 Rank: Rank
@@ -400,10 +410,13 @@ Recent: Recent
 'Recovery forecast': 'Recovery forecast'
 'Reduced carbon emission by commuting': 'Reduced carbon emission by commuting'
 'Register maintenance': 'Register maintenance'
+'Remove filter': 'Remove filter'
+Reset: Reset
 'Rest Days': 'Dias de Descanso'
 'Rest days': 'Dias de descanso'
 'Rest days in last 7 days': 'Descanso nos últimos 7 dias'
 'Rest days vs. active days': 'Dias de descanso vs. Dias activo'
+Results: Results
 Retired: Retired
 Rewind: Rewind
 'Rewind comparisons are only available on larger screens.': 'Comparações Rewind apenas estão disponíveis em ecrãs maiores.'
@@ -432,6 +445,9 @@ Shifting: Shifting
 'Show information': 'Mostrar informação'
 'Show my location': 'Show my location'
 'Show photos': 'Show photos'
+'Show {numberOfResults} photos': 'Show {numberOfResults} photos'
+'Show {numberOfResults} results': 'Show {numberOfResults} results'
+'Show {numberOfResults} routes': 'Show {numberOfResults} routes'
 'Shows how your TSB (Form) and A:C Ratio will recover over time if you take complete rest days.': 'Shows how your TSB (Form) and A:C Ratio will recover over time if you take complete rest days.'
 'Similar activities': 'Similar activities'
 "Since I began working out {numberOfDaysAgo} ago on {startDate}, I've logged {totalDaysOfWorkingOut} active days of training and adventure.": "Since I began working out {numberOfDaysAgo} ago on {startDate}, I've logged {totalDaysOfWorkingOut} active days of training and adventure."
@@ -576,6 +592,7 @@ Thinking...: Thinking...
 'This week': 'This week'
 Thu: Qui
 Thu.: Thu.
+Tiles: Tiles
 'Tiles visited for the first time in this activity': 'Tiles visited for the first time in this activity'
 Time: Hora
 'Time in gear': 'Time in gear'
@@ -603,6 +620,7 @@ Title: Title
 Trip: Trip
 Tue: Ter
 Tue.: Tue.
+Type: Type
 'Unchanged compared to yesterday': 'Unchanged compared to yesterday'
 Unspecified: 'Não especificado'
 'Upcoming maintenance': 'Upcoming maintenance'
@@ -682,7 +700,6 @@ activities: actividades
 and: e
 avg: avg
 bpm: bpm
-clear: limpar
 compare: comparar
 countries: countries
 day(s): day(s)

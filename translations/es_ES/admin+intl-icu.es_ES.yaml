@@ -181,6 +181,7 @@ Done: Hecho
 'Drag to reorder': 'Arrastra para reordenar'
 'Drag to set the order in which sport types are displayed throughout the app.': 'Arrastra para establecer el orden en que se muestran los tipos de deporte en toda la aplicación.'
 Duplicate: Duplicar
+'Duplicate segment': 'Duplicate segment'
 Duration: Duración
 'Each data point sums everything logged in the preceding number of days.': 'Cada punto suma todo lo registrado en el número de días anterior.'
 'Each period ends when the next one starts.': 'Cada periodo termina cuando empieza el siguiente.'
@@ -231,6 +232,7 @@ Filename: 'Nombre del archivo'
 Filter: Filtro
 'First name': Nombre
 'Fixed value': 'Valor fijo'
+'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.': 'For cycling, running and walking, the segment also matches every other sport type in the same group (for example, Run also matches Trail Run). For any other sport, it only matches the selected sport type.'
 Friday: Viernes
 From: Desde
 'Gear "{gearId}" is attached to one of your components, but does not exist. It will be ignored.': 'El equipamiento "{gearId}" está acoplado a uno de tus componentes, pero no existe. Será ignorado.'
@@ -249,6 +251,7 @@ General: General
 'Group activities into trips and events, and they will appear here.': 'Agrupa actividades en viajes y eventos, y aparecerán aquí.'
 'Group activity': 'Actividad en grupo'
 'Has images': 'Con imágenes'
+'Has missing data': 'Has missing data'
 'Heatmap style': 'Heatmap style'
 'Heatmap viewport': 'Heatmap viewport'
 'Hide photos for sport types': 'Ocultar fotos para tipos de deporte'
@@ -300,10 +303,11 @@ Latitude: Latitud
 'Local backup': 'Copia de seguridad local'
 Locale: Idioma
 'Locate by time': 'Ubicar por hora'
-'Locating...': Ubicando...
+Locating...: Ubicando...
 'Location set': 'Ubicación definida'
 Log: Registro
 'Log maintenance': 'Registrar mantenimiento'
+'Login attempts': 'Login attempts'
 Logs: Registros
 'Long date format': 'Formato de fecha largo'
 Longitude: Longitud
@@ -362,13 +366,14 @@ Monday: Lunes
 'No suggestions found.': 'No se han encontrado sugerencias.'
 'No unit': 'Sin unidad'
 'Normal date format': 'Formato de fecha normal'
+'Not configured': 'Not configured'
 'Not configured, API access is disabled': 'No configurado, el acceso a la API está desactivado'
 'Not configured, MCP server is disabled': 'No configurado, el servidor MCP está desactivado'
 'Not fitted': 'Sin montar'
 Notes: Notas
 'Notification services': 'Servicios de notificación'
 Notifications: Notificaciones
-'Notify when an import was successful': 'Notificar cuando una importación sea exitosa'
+'Notify me when an import has run': 'Notify me when an import has run'
 'Number of activities to display': 'Número de actividades a mostrar'
 'Number of challenges to display': 'Número de retos a mostrar'
 'Number of days to display': 'Número de días a mostrar'
@@ -390,6 +395,7 @@ Operator: Operador
 'Optional subtitle to display in the navbar. Useful for distinguishing between multiple instances of the app. Leave empty to disable.': 'Subtítulo opcional para mostrar en la barra de navegación. Útil para distinguir entre múltiples instancias de la aplicación. Déjalo en blanco para desactivarlo.'
 'Optional. Any activity recorded before this date will not be imported. Leave empty to disable. ⚠️ Changing this after activities have been imported will delete activities recorded before this date.': 'Opcional. Las actividades registradas antes de esta fecha no se importarán. Déjalo en blanco para desactivarlo. ⚠️ Cambiar esto después de haber importado actividades eliminará las registradas antes de esta fecha.'
 'Optional. Leave empty to always apply this goal.': 'Opcional. Déjalo en blanco para aplicar siempre este objetivo.'
+'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.': 'Optional. Pace is calculated from this distance and the elapsed time, instead of the recorded distance.'
 'PHP date format documentation': 'documentación del formato de fecha de PHP'
 'PHP date format for long dates, e.g. F j, Y renders to January 1, 2025.': 'Formato de fecha de PHP para las fechas largas. P. ej., F j, Y muestra January 1, 2025.'
 'PHP date format for normal dates, e.g. d-m-Y renders to 01-01-2025.': 'Formato de fecha de PHP para fechas normales, ej. d-m-Y se muestra como 01-01-2025.'
@@ -414,6 +420,7 @@ Places: Lugares
 Provider: Proveedor
 Queued: 'En cola'
 Queueing...: 'Poniendo en cola...'
+'Race distance': 'Race distance'
 Radius: Radio
 'Recording device': 'Dispositivo de grabación'
 'Recording device management': 'Gestión de dispositivos de grabación'
@@ -471,6 +478,7 @@ Security: Seguridad
 'Segments will appear here once you create them from one of your activities.': 'Los segmentos aparecerán aquí una vez que los crees a partir de una de tus actividades.'
 'Select a component first...': 'Selecciona primero un componente...'
 'Select a component…': 'Seleccionar un componente…'
+'Select a sport type…': 'Select a sport type…'
 'Select all': 'Seleccionar todo'
 'Select at least one activity.': 'Selecciona al menos una actividad.'
 'Select at least one rule.': 'Selecciona al menos una regla.'
@@ -482,7 +490,7 @@ Security: Seguridad
 'Select sensors': 'Seleccionar sensores'
 'Select sport types': 'Seleccionar tipos de deporte'
 'Select the serviced gear…': 'Selecciona el equipamiento mantenido…'
-'Sends a notification after every successful import.': 'Envía una notificación después de cada importación exitosa.'
+'Sends a notification after every import.': 'Sends a notification after every import.'
 'Sends a notification when a new app version is available. Requires a configured notification service.': 'Envía una notificación cuando hay una nueva versión de la aplicación disponible. Requiere un servicio de notificación configurado.'
 'Sends a notification when gear maintenance is due. Requires a configured notification service.': 'Envía una notificación cuando se requiere el mantenimiento del equipamiento. Requiere un servicio de notificación configurado.'
 Sensors: Sensores
@@ -543,7 +551,7 @@ Success: Éxito
 'Suggest with AI': 'Sugerir con IA'
 Suggested: Sugerido
 'Suggested trips': 'Viajes sugeridos'
-'Suggesting...': 'Buscando sugerencias...'
+Suggesting...: 'Buscando sugerencias...'
 "Suggestions based on your activities that aren't in a collection yet.": 'Sugerencias basadas en tus actividades que aún no están en una colección.'
 Sunday: Domingo
 'Supported types': 'Tipos soportados'
@@ -659,6 +667,7 @@ Weigh-ins: Pesajes
 'When enabled, activities without a route, like indoor rides, are left out.': 'Si está activado, se omiten las actividades sin ruta, como el ciclismo indoor.'
 "When enabled, gear marked as retired is skipped. Its components won't increase usage and no maintenance is tracked for them.": 'Si está activado, se omite el equipamiento marcado como retirado. Sus componentes no aumentarán el uso y no se hará seguimiento de su mantenimiento.'
 'When set, requests to the admin panel from any other IP address are rejected.': 'Si está configurado, las peticiones al panel de administración desde cualquier otra dirección IP serán rechazadas.'
+'Where the activity started, use one of city, state or country': 'Where the activity started, use one of city, state or country'
 "Without a cover image, the first photo of the collection's activities is used.": 'Sin imagen de portada, se usa la primera foto de las actividades de la colección.'
 'Workout type': 'Tipo de entrenamiento'
 'You can add it back to your dashboard again later.': 'Puedes volver a añadirlo a tu panel de control más tarde.'
@@ -694,7 +703,7 @@ exactly: exactamente
 'exactly at': 'exactamente a las'
 ftp: ftp
 'greater than': 'mayor que'
-'high': alta
+high: alta
 'hours used': 'horas usadas'
 is: es
 'is none of': 'no es ninguno de'
@@ -702,9 +711,9 @@ is: es
 'is one of': 'es uno de'
 'kilometers used': 'kilómetros usados'
 'less than': 'menor que'
-'low': baja
+low: baja
 'max {max} MB each': 'máx {max} MB cada uno'
-'medium': media
+medium: media
 'miles used': 'millas usadas'
 minutes: minutos
 'on': el

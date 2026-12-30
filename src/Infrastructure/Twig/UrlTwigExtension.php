@@ -12,6 +12,7 @@ use App\Domain\Segment\Segment;
 use App\Infrastructure\Http\Request\RedirectTo;
 use App\Infrastructure\ValueObject\String\FilteredUrl;
 use App\Infrastructure\ValueObject\String\RelativeUrl;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFilter;
@@ -54,7 +55,7 @@ final readonly class UrlTwigExtension
     #[AsTwigFunction('redirectUrl')]
     public function toRedirectUrl(string $default): string
     {
-        if (!($request = $this->requestStack->getCurrentRequest()) instanceof \Symfony\Component\HttpFoundation\Request) {
+        if (!($request = $this->requestStack->getCurrentRequest()) instanceof Request) {
             return $default;
         }
         $redirectTo = RedirectTo::fromRequest($request, $this->appUrl);

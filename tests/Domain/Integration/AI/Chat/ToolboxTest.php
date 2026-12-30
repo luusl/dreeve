@@ -36,6 +36,8 @@ use App\Domain\Segment\SegmentEffort\SegmentEffortRepository;
 use App\Domain\Segment\SegmentId;
 use App\Domain\Segment\SegmentRepository;
 use App\Domain\Segment\SegmentType;
+use App\Domain\Settings\SettingsGroup;
+use App\Domain\Settings\SettingsRepository;
 use App\Infrastructure\Measurement\Length\Kilometer;
 use App\Infrastructure\Measurement\Length\Meter;
 use App\Infrastructure\Measurement\UnitSystem;
@@ -87,6 +89,7 @@ class ToolboxTest extends ContainerTestCase
         yield 'get_activity_by_id for an unknown activity' => ['get_activity_by_id', ['activityId' => '1'], 'Activity "activity-1" does not exist.'];
         yield 'get_activity_by_id for an unknown numeric activity id' => ['get_activity_by_id', ['activityId' => 1], 'Activity "activity-1" does not exist.'];
         yield 'get_activity_streams for an unknown activity' => ['get_activity_streams', ['activityId' => '1'], 'Activity "activity-1" does not exist.'];
+        yield 'get_activity_time_series for an unknown activity' => ['get_activity_time_series', ['activityId' => '1'], 'Activity "activity-1" does not exist.'];
         yield 'get_streaks with an unknown sport type' => ['get_streaks', ['sportType' => 'Ride,Flying'], '"Flying" is not a known sport type.'];
         yield 'get_training_volume with an invalid date' => ['get_training_volume', ['from' => '2025-13-01', 'to' => '2025-12-31'], '"from" must be a date in YYYY-MM-DD format.'];
         yield 'get_training_volume with a reversed date range' => ['get_training_volume', ['from' => '2025-02-01', 'to' => '2025-01-01'], '"from" must not be later than "to".'];
@@ -105,12 +108,85 @@ class ToolboxTest extends ContainerTestCase
         $this->assertSame('{"maintenanceTasks":[]}', $this->executeTool('list_gear_maintenance_tasks', []));
     }
 
+    public function testItAveragesTheActivityTimeSeriesPerInterval(): void
+    {
+        foreach ([
+            StreamType::TIME->value => [61, 65, 69, 90, null, 200, 209, 18000],
+            StreamType::WATTS->value => [100, 0, 200, null, 999, 300, 301, 250],
+            StreamType::HEART_RATE->value => [0, 140, 151, 0, 190, 150, 150, 145],
+            StreamType::CADENCE->value => [80, 0, null, 90, 100, null, null, 85],
+        ] as $streamType => $data) {
+            $this->getContainer()->get(ActivityStreamRepository::class)->add(
+                ActivityStreamBuilder::fromDefaults()
+                    ->withActivityId(ActivityId::fromUnprefixed('987654321'))
+                    ->withStreamType(StreamType::from($streamType))
+                    ->withData($data)
+                    ->build()
+            );
+        }
+
+        $this->assertSame(
+            Json::encode([
+                'intervalInSeconds' => 10,
+                'columns' => ['offsetInSeconds', 'powerInWatts', 'heartRate', 'cadence'],
+                'rows' => [
+                    [60, 100, 146, 40],
+                    [90, null, null, 90],
+                    [200, 301, 150, null],
+                    [18000, 250, 145, 85],
+                ],
+            ]),
+            $this->executeTool('get_activity_time_series', ['activityId' => '987654321']),
+        );
+    }
+
+    public function testItWidensTheActivityTimeSeriesIntervalToCapTheRows(): void
+    {
+        foreach ([
+            StreamType::TIME->value => range(0, 8970, 30),
+            StreamType::WATTS->value => range(1, 300),
+        ] as $streamType => $data) {
+            $this->getContainer()->get(ActivityStreamRepository::class)->add(
+                ActivityStreamBuilder::fromDefaults()
+                    ->withActivityId(ActivityId::fromUnprefixed('987654321'))
+                    ->withStreamType(StreamType::from($streamType))
+                    ->withData($data)
+                    ->build()
+            );
+        }
+
+        $timeSeries = Json::decode($this->executeTool('get_activity_time_series', ['activityId' => '987654321']));
+
+        $this->assertSame(40, $timeSeries['intervalInSeconds']);
+        $this->assertCount(225, $timeSeries['rows']);
+        $this->assertSame([0, 2], $timeSeries['rows'][0]);
+        $this->assertSame([8960, 300], $timeSeries['rows'][224]);
+    }
+
+    public function testItReturnsNoActivityTimeSeriesRowsWithoutATimeStream(): void
+    {
+        $this->assertSame(
+            '{"intervalInSeconds":10,"columns":["offsetInSeconds"],"rows":[]}',
+            $this->executeTool('get_activity_time_series', ['activityId' => '123456789']),
+        );
+    }
+
+    public function testItReturnsNoCurrentWeightWhenOnlyFutureWeightsAreRecorded(): void
+    {
+        $this->getContainer()->get(SettingsRepository::class)->saveGroup(
+            group: SettingsGroup::ATHLETE_WEIGHT,
+            data: ['weightHistory' => [['on' => '2023-10-18', 'weight' => 68]]],
+        );
+
+        $this->assertNull(Json::decode($this->executeTool('get_athlete_details', []))['currentWeight']);
+    }
+
     public function testItRegistersAllTools(): void
     {
         $tools = $this->getContainer()->get(Toolbox::class)->getTools();
         usort($tools, static fn (Tool $a, Tool $b): int => $a->getName() <=> $b->getName());
 
-        $this->assertCount(19, $tools);
+        $this->assertCount(21, $tools);
         $this->assertMatchesJsonSnapshot(Json::encode(array_map(
             static fn (Tool $tool): array => [
                 'name' => $tool->getName(),
@@ -133,6 +209,8 @@ class ToolboxTest extends ContainerTestCase
         yield 'GetActivityStreams Tool' => ['get_activity_streams', ['activityId' => '123456789']];
         yield 'GetActivitySplits Tool' => ['get_activity_splits', ['activityId' => '123456789']];
         yield 'GetAthleteDetails Tool' => ['get_athlete_details', []];
+        yield 'GetAthleteWeightHistory Tool' => ['get_athlete_weight_history', []];
+        yield 'GetAthleteWeightHistory Tool with a limit' => ['get_athlete_weight_history', ['limit' => 2]];
         yield 'GetChallenges Tool' => ['get_challenges', []];
         yield 'GetDefaultHeartRateZone Tool' => ['get_heart_rate_zones', []];
         yield 'GetGear Tool' => ['get_gear', []];
@@ -248,6 +326,11 @@ class ToolboxTest extends ContainerTestCase
 
         $this->getContainer()->get(ActivityLapRepository::class)->add(ActivityLapBuilder::fromDefaults()
             ->withActivityId(ActivityId::fromUnprefixed('123456789'))
+            ->withAveragePower(250)
+            ->withMaxPower(410)
+            ->withAverageCadence(88)
+            ->withMaxCadence(104)
+            ->withMaxHeartRate(171)
             ->build()
         );
 
@@ -303,6 +386,12 @@ class ToolboxTest extends ContainerTestCase
                 data: $bestAveragesData,
             ));
         }
+        $metricRepository->add(ActivityStreamMetric::create(
+            activityId: ActivityId::fromUnprefixed('123456789'),
+            streamType: StreamType::WATTS,
+            metricType: ActivityStreamMetricType::NORMALIZED_POWER,
+            data: [232],
+        ));
         foreach ([
             StreamType::WATTS->value => [90 => 120, 150 => 600, 210 => 900, 250 => 300, 251 => 60, 480 => 15],
             StreamType::CADENCE->value => [0 => 30, 85 => 600, 88 => 900, 90 => 1200, 92 => 300],

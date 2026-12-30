@@ -1,11 +1,11 @@
 import {ClusterRenderer} from "./cluster-renderer";
 import {ColumnManager} from "./column-manager";
-import {FilterManager} from "./filter-manager";
 import {Sorter} from "./sorter";
-import {serialize} from "./filter-url";
-import {bindFilterControls} from "./filter-controls";
+import {viewStorage} from "./storage";
+import {initFilters} from "./filter-controls";
 import {debounce} from "../../utils";
-import {HistoryMode, updateQueryString} from "../../core/history";
+import {HistoryMode} from "../../core/history";
+import initLeafletMaps, {destroyLeafletMaps} from "../maps/map-manager";
 
 export default function initDataTables(rootNode) {
     rootNode.querySelectorAll('div[data-dataTable-settings]').forEach((wrapper) => {
@@ -13,47 +13,47 @@ export default function initDataTables(rootNode) {
         const tbody = table?.querySelector('tbody');
         const scrollElem = wrapper.querySelector('.scroll-area');
         const searchInput = wrapper.querySelector('input[type="search"]');
-        const resetBtn = wrapper.querySelector('[data-dataTable-reset]');
         const settings = JSON.parse(wrapper.getAttribute('data-dataTable-settings'));
 
         if (!table || !tbody || !searchInput) return;
 
-        const filterManager = new FilterManager(wrapper);
-        const clusterRenderer = new ClusterRenderer(wrapper, tbody, scrollElem);
+        const clusterRenderer = new ClusterRenderer(wrapper, tbody, scrollElem, {
+            clusterWillChange: () => destroyLeafletMaps(tbody),
+            clusterChanged: () => initLeafletMaps(tbody),
+        });
         const sorter = new Sorter(wrapper.querySelectorAll('thead th[data-dataTable-sort]'));
 
         if (settings.toggleableColumns) {
             new ColumnManager(wrapper, settings.name).init();
         }
 
+        const storedView = viewStorage.get(settings.name);
+        wrapper.querySelectorAll('[data-dataTable-view-option]').forEach((option) => {
+            const view = option.getAttribute('data-dataTable-view-option');
+            if (view === storedView) {
+                option.checked = true;
+                wrapper.setAttribute('data-dataTable-view', view);
+            }
+
+            option.addEventListener('change', () => {
+                wrapper.setAttribute('data-dataTable-view', view);
+                viewStorage.set(settings.name, view);
+                clusterRenderer.refresh();
+            });
+        });
+
         let unsortedRows = null;
         let dataRows = null;
 
-        const updateState = (historyMode, resetScroll = true) => {
-            if (null === dataRows) return;
-
-            const search = searchInput.value.trim();
-            const activeFilters = filterManager.getActiveFilters();
-
-            filterManager.updateDropdownState(activeFilters);
-            if (historyMode) {
-                const queryString = serialize({
-                    filters: filterManager.toUrlFilters(),
-                    search: search,
-                    sortOn: sorter.sortOn,
-                    sortAsc: sorter.sortAsc,
-                });
-                updateQueryString(queryString, historyMode);
-            }
-            const rows = filterManager.applyFiltersToRows(dataRows, search);
-            clusterRenderer.update(rows, resetScroll);
-            resetBtn?.classList.toggle('hidden', !(Object.keys(activeFilters).length > 0 || search.length > 0));
-        };
-
-        bindFilterControls({
+        const updateState = initFilters({
             wrapper: wrapper,
-            filterManager: filterManager,
-            onChange: updateState,
+            getRows: () => dataRows,
+            draw: (rows, resetScroll) => clusterRenderer.update(rows, resetScroll),
+            getState: () => ({
+                search: searchInput.value.trim(),
+                sortOn: sorter.sortOn,
+                sortAsc: sorter.sortAsc,
+            }),
             onUrlState: (state) => {
                 searchInput.value = state.search;
                 sorter.sortOn = state.sortOn;
@@ -62,6 +62,8 @@ export default function initDataTables(rootNode) {
             },
             onReset: () => {
                 searchInput.value = '';
+                sorter.sortOn = null;
+                if (null !== dataRows) sorter.apply(Object.assign(dataRows, unsortedRows));
             },
         });
 

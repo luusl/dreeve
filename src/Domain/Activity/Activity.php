@@ -141,7 +141,7 @@ final class Activity
     public static function createFromRawStravaData(array $rawData): self
     {
         $startDate = SerializableDateTime::createFromFormat(
-            format: Activity::DATE_TIME_FORMAT,
+            format: self::DATE_TIME_FORMAT,
             datetime: $rawData['start_date_local'],
             timezone: SerializableTimezone::default(),
         );
@@ -1037,6 +1037,7 @@ final class Activity
             'distance' => (int) ($this->getDistance()->toFloat() * 1000),
             'elevation' => (int) ($this->getElevation()->toFloat() * 1000),
             'moving-time' => $this->getMovingTimeInSeconds(),
+            'elapsed-time' => $this->getElapsedTimeInSeconds(),
             'power' => $this->getAveragePower(),
             'speed' => (int) ($this->getAverageSpeed()->toFloat() * 1000),
             'heart-rate' => $this->getAverageHeartRate(),

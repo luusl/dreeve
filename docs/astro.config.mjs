@@ -108,7 +108,7 @@ export default defineConfig({
 										{ slug: 'getting-started/prerequisites', label: 'Prerequisites' },
 										{ slug: 'getting-started/installation', label: 'Installation' },
 										{ slug: 'getting-started/installation-on-k8s', label: 'Installation on Kubernetes' },
-										{ slug: 'getting-started/migrating-from-v4', label: 'Migrating from v4 to v5' },
+										{ slug: 'getting-started/reverse-proxy', label: 'Reverse proxy' },
 									],
 								},
 								{
@@ -116,6 +116,7 @@ export default defineConfig({
 									items: [
 										{ slug: 'maintenance/updates', label: 'Updates' },
 										{ slug: 'maintenance/backup-and-restore', label: 'Backup & restore' },
+										{ slug: 'getting-started/migrating-from-v4', label: 'Migrating from v4 to v5' },
 									],
 								},
 								{

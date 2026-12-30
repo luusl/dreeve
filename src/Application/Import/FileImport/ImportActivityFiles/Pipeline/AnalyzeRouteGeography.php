@@ -9,9 +9,11 @@ use App\Domain\Geography\Country\RouteGeographyAnalyzer;
 use App\Domain\Integration\Geocoding\Nominatim\CouldNotReverseGeocodeAddress;
 use App\Domain\Integration\Geocoding\Nominatim\Nominatim;
 use App\Domain\Zwift\ZwiftMap;
+use App\Infrastructure\ValueObject\Geography\Coordinate;
+use App\Infrastructure\ValueObject\Geography\EncodedPolyline;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
-#[AsTaggedItem(after: ApplyAutomationRules::class)]
+#[AsTaggedItem(after: ParseActivityFile::class)]
 final readonly class AnalyzeRouteGeography implements ImportActivityFileStep
 {
     public function __construct(
@@ -26,7 +28,7 @@ final readonly class AnalyzeRouteGeography implements ImportActivityFileStep
         $sportType = $activity->getSportType();
 
         $routeGeography = $activity->getRouteGeography();
-        if (!$routeGeography->isReversedGeocoded() && $activity->getStartingCoordinate() instanceof \App\Infrastructure\ValueObject\Geography\Coordinate) {
+        if (!$routeGeography->isReversedGeocoded() && $activity->getStartingCoordinate() instanceof Coordinate) {
             if ($activity->isZwiftRide()) {
                 if (($zwiftMap = $activity->getLeafletMap()) instanceof ZwiftMap) {
                     $routeGeography = $routeGeography->updateWith([
@@ -45,7 +47,7 @@ final readonly class AnalyzeRouteGeography implements ImportActivityFileStep
 
         if (!$activity->getRouteGeography()->hasBeenAnalyzedForRouteGeography()
             && !$activity->isZwiftRide()
-            && $sportType->supportsReverseGeocoding() && $activity->getEncodedPolyline() instanceof \App\Infrastructure\ValueObject\Geography\EncodedPolyline) {
+            && $sportType->supportsReverseGeocoding() && $activity->getEncodedPolyline() instanceof EncodedPolyline) {
             $routeGeography = $routeGeography->updateWith([
                 RouteGeography::PASSED_TROUGH_COUNTRIES => $this->routeGeographyAnalyzer->analyzeForPolyline(
                     $activity->getEncodedPolyline()

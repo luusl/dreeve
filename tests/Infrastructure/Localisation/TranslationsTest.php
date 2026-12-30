@@ -8,6 +8,7 @@ use App\Console\ExtractTranslationsConsoleCommand;
 use App\Infrastructure\Localisation\Locale;
 use App\Infrastructure\ValueObject\String\KernelProjectDir;
 use App\Tests\ContainerTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Symfony\Component\Translation\Extractor\ExtractorInterface;
 use Symfony\Component\Translation\MessageCatalogue;
 use Symfony\Component\Yaml\Yaml;
@@ -17,7 +18,7 @@ class TranslationsTest extends ContainerTestCase
     private KernelProjectDir $kernelProjectDir;
     private ExtractorInterface $extractor;
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testAllTranslationsHaveBeenExtracted(): void
     {
         $catalogue = new MessageCatalogue(Locale::en_US->value);

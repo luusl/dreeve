@@ -100,9 +100,9 @@ APP_URL=http://localhost:8080
 # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List
 TZ=Etc/GMT
 
-# Used to sign the admin session cookie. Generate one with: openssl rand -hex 32
-# Dreeve does not start on an empty, placeholder or short (under 32 characters) secret.
-APP_SECRET=change-me-to-a-long-random-string
+# Generate one with: openssl rand -hex 32
+# See the "App secret" section below.
+APP_SECRET=
 
 # Admin panel credentials.
 ADMIN_USERNAME=admin
@@ -113,6 +113,10 @@ ADMIN_PASSWORD_HASH=''
 # CIDR ranges are supported, so 192.168.1.0/24 allows your whole home network.
 # ADMIN_ALLOWED_IPS=192.168.1.10,192.168.1.11,10.0.0.0/24
 
+# Which peers Dreeve accepts X-Forwarded-* headers from. Defaults to private_ranges.
+# See https://docs.dreeve.app/getting-started/reverse-proxy/
+# TRUSTED_PROXIES=private_ranges
+
 # Optional login through your own identity provider (Authentik, Authelia, Pocket ID, ...).
 # See https://docs.dreeve.app/integrations/single-sign-on/
 # OIDC_ISSUER_URL=
@@ -121,9 +125,6 @@ ADMIN_PASSWORD_HASH=''
 # OIDC_ALLOWED_USERS=
 # Path to a CA certificate, only needed when your identity provider uses a private CA.
 # OIDC_CA_FILE=
-# Which peers Dreeve accepts X-Forwarded-* headers from. Defaults to private_ranges,
-# which is what you want in Docker. See the "Running behind a reverse proxy" section below.
-# TRUSTED_PROXIES=private_ranges
 
 # Enables the HTTP API that lets an external client upload activity files. Leave it unset
 # to keep the API closed; while it is unset every API request is rejected.
@@ -191,19 +192,19 @@ The static error pages served directly by the web server (the 404 and 50x pages 
 their stylesheet and logo from the domain root, so they may render unstyled when hosted under a sub-path.
 :::
 
-## Running behind a reverse proxy
+## App secret
 
-Dreeve never sees your browser's IP address directly. When Dreeve runs behind Docker, 
-incoming connections typically arrive from the Docker bridge network’s gateway (something like `172.30.0.1`), 
-so Dreeve uses the `X-Forwarded-For` header set by your reverse proxy to determine the original client IP address.
+Generate a random secret key for your installation:
 
-`TRUSTED_PROXIES` decides which peers are allowed to set that header, and defaults to `private_ranges`
-which trusts proxies running on private network ranges.
+```bash
+> openssl rand -hex 32
+```
 
-If you expose Dreeve's port directly to an untrusted network without a reverse proxy, 
-set `TRUSTED_PROXIES` to an empty value. This disables proxy trust, causing Dreeve to use the IP address of the direct connection instead.
+Paste the output into your `.env` as the value of `APP_SECRET`.
 
-You can see which client IP address Dreeve resolved for your current request in the admin panel under **Settings → Security**.
+:::note[Important]
+Dreeve won't start without it. The secret must be at least 32 characters long.
+:::
 
 ## Admin password
 

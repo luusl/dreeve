@@ -9,12 +9,13 @@ use App\Domain\Dashboard\Widget\DaytimeStats\DayTimeStatsWidget;
 use App\Domain\Dashboard\Widget\WidgetConfiguration;
 use App\Tests\ContainerTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 class DayTimeStatsWidgetTest extends ContainerTestCase
 {
     private DayTimeStatsWidget $widget;
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testGuardValidConfigurationAcceptsANightThatStartsAfterMidnight(): void
     {
         $this->widget->guardValidConfiguration(WidgetConfiguration::empty()->add('morningStartHour', 4)->add('afternoonStartHour', 11)->add('eveningStartHour', 17)->add('nightStartHour', 1));
